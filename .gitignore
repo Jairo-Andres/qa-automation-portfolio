@@ -8,3 +8,6 @@ test-results/
 
 # Selenium (Maven)
 selenium-tests/target/
+
+# REST Assured (Maven)
+api-tests/rest-assured/target/

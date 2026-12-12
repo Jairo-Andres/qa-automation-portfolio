@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Bugs conocidos (registrados en Jira)",
+    "matchedStatuses": [
+      "failed"
+    ],
+    "messageRegex": ".*",
+    "traceRegex": ".*KnownBugsTest.*|.*KnownApiBugsTest.*"
+  },
+  {
+    "name": "Fallos nuevos: revisar",
+    "matchedStatuses": [
+      "failed"
+    ]
+  },
+  {
+    "name": "Errores del test o del entorno",
+    "matchedStatuses": [
+      "broken"
+    ]
+  }
+]
