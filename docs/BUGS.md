@@ -83,3 +83,32 @@ Los tests que los detectan están en [KnownBugsTest.java](../selenium-tests/src/
 | Resultado esperado | El texto dice *"won't"* en todas las cargas |
 | Resultado obtenido | En algunas cargas aparece *"won,t"* |
 | Cómo se detecta | Al ser intermitente, el test recarga la página 20 veces en la misma sesión; un fallo puntual no se vería con una sola carga |
+
+---
+
+## Hallazgos de accesibilidad (saucedemo.com, axe-core)
+
+Las páginas cumplen WCAG 2.1 A/AA sin violaciones críticas ni graves. Sí incumplen dos **buenas prácticas** de accesibilidad; sus tests en [test_accessibility.py](../ui-tests/tests/test_accessibility.py) están marcados con `xfail(strict=True)`, así que si se corrigen el test avisa.
+
+### BUG-06 · Ninguna página tiene un encabezado `<h1>`
+
+| Campo | Valor |
+|---|---|
+| Severidad | Baja (impacto *moderate* según axe) |
+| Regla | `page-has-heading-one` |
+| Páginas | Login, productos, carrito y checkout |
+| Resultado esperado | Cada página tiene un `<h1>` que resume su contenido |
+| Impacto | Quien usa lector de pantalla navega por encabezados y no encuentra el título principal |
+
+---
+
+### BUG-07 · El mensaje de error del login usa un rol ARIA no permitido
+
+| Campo | Valor |
+|---|---|
+| Severidad | Baja (impacto *minor* según axe) |
+| Regla | `aria-allowed-role` |
+| Pasos | Pulsar *Login* con los campos vacíos |
+| Resultado esperado | El error usa un elemento y un rol ARIA compatibles (p. ej. `role="alert"` en un `<div>`) |
+| Resultado obtenido | El rol se aplica sobre un `<h3>`, donde no está permitido |
+| Impacto | Los lectores de pantalla pueden anunciar el error de forma incorrecta o no anunciarlo |

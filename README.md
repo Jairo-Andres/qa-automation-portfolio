@@ -4,13 +4,15 @@
 
 📊 **Reporte de Allure (último run):** https://jairo-andres.github.io/qa-automation-portfolio/
 
-Proyecto de automatización de pruebas con cuatro suites, reporte de Allure y gestión de casos y bugs en Jira:
+Proyecto de automatización de pruebas funcionales, de **rendimiento** y de **accesibilidad**, con reporte de Allure y gestión de casos y bugs en Jira:
 
 | Parte | Herramientas | Aplicación bajo prueba |
 |---|---|---|
 | **UI / E2E** | Python · Playwright · pytest · Page Object Model | [saucedemo.com](https://www.saucedemo.com) (tienda online de demo) |
 | **UI / E2E** | Java · Selenium WebDriver · JUnit 5 · AssertJ · Maven · Page Object Model | [the-internet](https://the-internet.herokuapp.com) (app de demo con casos difíciles: alertas, esperas, uploads) |
 | **API REST** | Java · REST Assured · JSON Schema · JUnit 5 | restful-booker (misma API, en código) |
+| **Rendimiento** | k6 (carga y estrés, umbrales que hacen fallar el CI) | restful-booker |
+| **Accesibilidad** | axe-core · Playwright (WCAG 2.1 A/AA) | saucedemo.com |
 | **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 
 Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba y los bugs se gestionan en **Jira**, y si un test de Selenium falla el pipeline crea (o actualiza) el bug en Jira automáticamente.
@@ -24,6 +26,19 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Carrito:** añadir uno o varios productos, verificar el contador y eliminar productos.
 - **Checkout:** compra completa end-to-end y validación de campos obligatorios del formulario.
 - **Ordenación:** por precio (ascendente y descendente) y por nombre (Z-A).
+
+### Accesibilidad con axe-core (7 tests)
+- Auditoría **WCAG 2.1 A/AA** de login, error de login, productos, carrito y checkout: falla si aparece una violación crítica o grave.
+- Navegación **solo con teclado** por el formulario de login (WCAG 2.1.1).
+- 2 buenas prácticas incumplidas registradas como bugs (BUG-06 y BUG-07), con `xfail(strict=True)`.
+- El detalle de cada auditoría queda en `reports/accessibility/*.json`.
+
+### Rendimiento con k6
+- Flujo de usuario: crear reserva → consultarla → buscarla por nombre, con *checks* en cada respuesta.
+- **Carga** (en cada push): 10 usuarios simultáneos durante 1 minuto. Umbrales: p95 < 800 ms, p99 < 1,5 s, crear reserva p95 < 1 s, menos del 1 % de errores. Si se incumplen, el job falla.
+- **Estrés** (semanal o manual): escalones de 10, 20 y 30 usuarios para ver dónde empieza a degradarse la API.
+- Reporte HTML del panel de k6 en *Artifacts* y tabla de resultados en el resumen del run.
+- La carga es moderada a propósito: restful-booker es un servicio público y gratuito.
 
 ### UI con Selenium + Java (13 tests · 12 casos)
 - **Login:** acceso correcto, 3 combinaciones inválidas (`@ParameterizedTest`) y logout que bloquea el área segura.
@@ -48,7 +63,7 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Casos negativos:** modificar sin token, borrar con token inválido, recurso inexistente y body incompleto.
 - Datos de prueba **aleatorios** en cada ejecución (`$randomFirstName`…) para que las pruebas sean independientes.
 
-🐞 Durante las pruebas se encontraron **5 bugs** (3 en la API y 2 en la UI) → ver [docs/BUGS.md](docs/BUGS.md).
+🐞 Durante las pruebas se encontraron **7 bugs** (3 en la API, 2 en la UI y 2 de accesibilidad) → ver [docs/BUGS.md](docs/BUGS.md).
 
 ---
 
@@ -83,6 +98,7 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 │   ├── tests/          # tests de pytest
 │   └── conftest.py     # fixtures (p. ej. usuario ya logueado)
 ├── selenium-tests/     # Maven: pages/, tests/, support/ (driver, capturas)
+├── performance/k6/     # pruebas de carga y estrés
 ├── api-tests/
 │   ├── rest-assured/   # Maven: tests de API en Java
 │   └── postman/        # colección y environment de Postman
@@ -130,6 +146,20 @@ mvn test -Pknown-bugs                       # solo los tests de bugs conocidos (
 ```
 
 Reportes en `selenium-tests/target/surefire-reports/` y capturas de los fallos en `target/screenshots/`.
+
+### Pruebas de accesibilidad
+Con el entorno de los tests de UI ya instalado, más `npm ci` (instala axe-core):
+```bash
+pytest -m a11y
+```
+
+### Pruebas de rendimiento
+Requisito: [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/).
+```bash
+k6 run performance/k6/load-test.js      # carga
+k6 run performance/k6/stress-test.js    # estrés
+```
+Para el reporte HTML: `K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/k6-load.html k6 run ...`
 
 ### Tests de API con REST Assured
 Requisitos: Java 17+ y Maven.

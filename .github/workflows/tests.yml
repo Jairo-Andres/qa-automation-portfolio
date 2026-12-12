@@ -19,10 +19,16 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          cache: npm
+
       - name: Instalar dependencias
         run: |
           pip install -r requirements.txt
           playwright install --with-deps chromium
+          npm ci          # axe-core para las pruebas de accesibilidad
 
       - name: Ejecutar tests de UI
         run: pytest
@@ -74,6 +80,64 @@ jobs:
         with:
           name: api-report
           path: reports/
+
+  performance-load:
+    name: Rendimiento · carga (k6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: grafana/setup-k6-action@v1
+
+      # Si se incumple un umbral (p. ej. p95 > 800 ms o más de 1 % de errores), k6 sale con error
+      - name: Prueba de carga
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_EXPORT: reports/k6-load.html
+        run: |
+          mkdir -p reports
+          k6 run performance/k6/load-test.js
+
+      - name: Resumen de resultados
+        if: always()
+        run: cat reports/k6-load-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Subir reporte HTML
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: k6-load-report
+          path: reports/k6-load*
+
+  # Estrés: más pesado, así que solo el lunes o a mano (respeta el servicio público)
+  performance-stress:
+    name: Rendimiento · estrés (k6)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: grafana/setup-k6-action@v1
+
+      - name: Prueba de estrés
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_EXPORT: reports/k6-stress.html
+        run: |
+          mkdir -p reports
+          k6 run performance/k6/stress-test.js
+
+      - name: Resumen de resultados
+        if: always()
+        run: cat reports/k6-stress-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Subir reporte HTML
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: k6-stress-report
+          path: reports/k6-stress*
 
   selenium-tests:
     name: UI tests (Selenium + Java · ${{ matrix.browser }})
