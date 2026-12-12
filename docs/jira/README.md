@@ -24,11 +24,17 @@ Crear un token en <https://id.atlassian.com/manage-profile/security/api-tokens> 
 | `JIRA_API_TOKEN` | el token creado |
 | `JIRA_PROJECT_KEY` | `QA` |
 
-Con eso, cuando un test de Selenium falla, [scripts/jira_sync.py](../../scripts/jira_sync.py):
-- crea un **Bug** con el error, el navegador y el enlace a la ejecución (capturas en *Artifacts*), y lo enlaza con el caso de prueba;
-- si ya hay un bug abierto para ese caso, solo añade un comentario, para no duplicar.
+Con eso, después de cada run de Selenium (desde el job de Chrome), [scripts/jira_sync.py](../../scripts/jira_sync.py):
+- **test que pasa:** mueve el caso a *Finalizado*; si tenía un bug automático abierto, lo comenta y lo cierra;
+- **test que falla:** mueve el caso a *En revisión*; comenta en el bug abierto de ese caso o, si no hay, crea uno con el error, el navegador y el enlace a la ejecución, y lo enlaza con el caso.
+
+La transición se elige por categoría de estado (abierto / finalizado), así que funciona con cualquier flujo de trabajo.
 
 Sin los secrets el paso se omite y el pipeline funciona igual.
 
 ## 3. Evidencias
-Capturas del tablero, de un caso y de un bug creado automáticamente: `docs/jira/img/` *(pendiente de añadir)*.
+![Lista de Jira](img/jira-lista.png)
+
+![Resumen de Actions](img/actions-resumen.png)
+
+![Comentario automático en un bug](img/jira-comentario-bug.png)
