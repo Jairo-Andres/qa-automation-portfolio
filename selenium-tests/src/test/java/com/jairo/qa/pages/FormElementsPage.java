@@ -1,6 +1,7 @@
 package com.jairo.qa.pages;
 
 import com.jairo.qa.support.BaseTest;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -18,11 +19,13 @@ public class FormElementsPage extends BasePage {
         super(driver);
     }
 
+    @Step("Abrir la página de checkboxes")
     public FormElementsPage openCheckboxes() {
         driver.get(BaseTest.BASE_URL + "/checkboxes");
         return this;
     }
 
+    @Step("Abrir la lista desplegable")
     public FormElementsPage openDropdown() {
         driver.get(BaseTest.BASE_URL + "/dropdown");
         return this;
@@ -33,10 +36,12 @@ public class FormElementsPage extends BasePage {
         return driver.findElements(CHECKBOXES);
     }
 
+    @Step("Invertir el checkbox {index}")
     public void toggleCheckbox(int index) {
         checkboxes().get(index).click();
     }
 
+    @Step("Elegir la opción '{visibleText}'")
     public void selectOption(String visibleText) {
         new Select(visible(DROPDOWN)).selectByVisibleText(visibleText);
     }

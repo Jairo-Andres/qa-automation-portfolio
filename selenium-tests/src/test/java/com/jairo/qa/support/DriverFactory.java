@@ -6,6 +6,8 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 
+import java.util.Map;
+
 /**
  * Crea el navegador según las propiedades de sistema:
  *   -Dbrowser=chrome|firefox   (por defecto chrome)
@@ -30,6 +32,12 @@ public final class DriverFactory {
                 ChromeOptions options = new ChromeOptions();
                 if (headless) options.addArguments("--headless=new");
                 options.addArguments("--window-size=1366,900");
+                // Sin gestor de contraseñas: su aviso de "contraseña filtrada" puede bloquear la página tras el login
+                options.addArguments("--disable-features=PasswordLeakDetection,PasswordManagerOnboarding");
+                options.setExperimentalOption("prefs", Map.of(
+                        "credentials_enable_service", false,
+                        "profile.password_manager_enabled", false,
+                        "profile.password_manager_leak_detection", false));
                 yield new ChromeDriver(options);
             }
             default -> throw new IllegalArgumentException("Navegador no soportado: " + browser);

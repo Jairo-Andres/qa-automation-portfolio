@@ -1,6 +1,7 @@
 package com.jairo.qa.pages;
 
 import com.jairo.qa.support.BaseTest;
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -17,11 +18,13 @@ public class UploadPage extends BasePage {
         super(driver);
     }
 
+    @Step("Abrir la página de subida")
     public UploadPage open() {
         driver.get(BaseTest.BASE_URL + "/upload");
         return this;
     }
 
+    @Step("Adjuntar el archivo y pulsar Upload")
     public UploadPage upload(Path file) {
         // sendKeys sobre el <input type=file> evita abrir el diálogo nativo del sistema
         driver.findElement(FILE_INPUT).sendKeys(file.toAbsolutePath().toString());
