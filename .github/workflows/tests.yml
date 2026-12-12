@@ -148,6 +148,12 @@ jobs:
       - name: Ejecutar tests de REST Assured
         run: mvn -B test
 
+      # Fallan a propósito (BUG-01..03): se ejecutan para el reporte, sin bloquear el pipeline
+      - name: Ejecutar tests de bugs conocidos
+        if: always()
+        continue-on-error: true
+        run: mvn -B test -Pknown-bugs -Drerun.count=0
+
       - name: Resumen de resultados
         if: always()
         run: python3 ../../scripts/test_summary.py "☕ API tests (REST Assured + Java)" target/surefire-reports
@@ -160,11 +166,10 @@ jobs:
           path: api-tests/rest-assured/target/allure-results/
 
   # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
-  # Solo corren el lunes o a mano, y no ponen el pipeline en rojo: sirven para
-  # comprobar en Jira si cada bug sigue abierto (el script comenta en el bug existente).
+  # Corren en cada push para que aparezcan en el reporte, sin poner el pipeline en rojo.
+  # Jira solo se actualiza el lunes o a mano, para no repetir el mismo comentario en cada push.
   selenium-known-bugs:
     name: Bugs conocidos (Selenium)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     continue-on-error: true
     env:
@@ -193,7 +198,7 @@ jobs:
         run: python3 ../scripts/test_summary.py "🐞 Bugs conocidos (Selenium)" target/surefire-reports
 
       - name: Actualizar bugs en Jira
-        if: always()
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: python3 ../scripts/jira_sync.py target/surefire-reports
 
       - name: Subir resultados de Allure

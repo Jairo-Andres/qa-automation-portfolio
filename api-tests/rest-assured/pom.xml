@@ -15,6 +15,7 @@
     <!-- Por defecto se excluyen los tests que documentan bugs conocidos (mvn test -Pknown-bugs para ejecutarlos) -->
     <test.groups></test.groups>
     <test.excludedGroups>known-bug</test.excludedGroups>
+    <rerun.count>1</rerun.count>
   </properties>
 
   <!-- Alinea todas las piezas de JUnit (allure-junit5 trae versiones antiguas de junit-platform) -->
@@ -101,7 +102,7 @@
           <groups>${test.groups}</groups>
           <excludedGroups>${test.excludedGroups}</excludedGroups>
           <!-- restful-booker se reinicia cada cierto tiempo y borra los datos: se reintenta una vez -->
-          <rerunFailingTestsCount>1</rerunFailingTestsCount>
+          <rerunFailingTestsCount>${rerun.count}</rerunFailingTestsCount>
         </configuration>
       </plugin>
     </plugins>

@@ -164,7 +164,7 @@ También se puede importar la colección y el environment de `api-tests/postman/
 
 En la pestaña **Actions**, al abrir cualquier ejecución:
 - **Summary** muestra una tabla con cada prueba de UI y de API y su resultado (generada por [scripts/test_summary.py](scripts/test_summary.py) a partir de los reportes JUnit).
-- El job **Reporte Allure** publica el reporte combinado (Selenium + REST Assured) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). En las ejecuciones semanales o manuales incluye también los tests de bugs conocidos (en rojo, enlazados a su bug en Jira).
+- El job **Reporte Allure** publica el reporte combinado (Selenium + REST Assured) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 5 tests de bugs conocidos (en rojo, enlazados a su bug en Jira); Jira se actualiza con ellos solo en la ejecución semanal o manual.
 - Al final de esa misma página, en **Artifacts**, se descargan los reportes HTML completos (`ui-report` y `api-report`).
 
 ---
