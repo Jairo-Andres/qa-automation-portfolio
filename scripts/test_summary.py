@@ -1,8 +1,9 @@
 """Convierte un reporte JUnit XML en una tabla Markdown para el resumen de GitHub Actions.
 
-Uso: python scripts/test_summary.py "<título>" <reporte.xml>
+Uso: python scripts/test_summary.py "<título>" <reporte.xml | carpeta con TEST-*.xml>
 Escribe en $GITHUB_STEP_SUMMARY si existe; si no, por consola.
 """
+import glob
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -22,7 +23,7 @@ def group_of(suite: ET.Element, testcase: ET.Element) -> str:
     # pytest: classname = "ui-tests.tests.test_login" -> "test_login"
     # newman: un testsuite por petición, con el nombre de la petición
     classname = testcase.get("classname", "")
-    if classname.startswith("ui-tests"):
+    if classname.startswith("ui-tests") or classname.startswith("com.jairo.qa"):
         return classname.split(".")[-1]
     return suite.get("name", classname)
 
@@ -31,8 +32,12 @@ def build_summary(title: str, xml_path: str) -> str:
     if not os.path.exists(xml_path):
         return f"## {title}\n\n⚠️ No se generó el reporte `{xml_path}`.\n"
 
-    root = ET.parse(xml_path).getroot()
-    suites = [root] if root.tag == "testsuite" else root.iter("testsuite")
+    # Maven Surefire genera un TEST-*.xml por clase: se admite también una carpeta
+    files = sorted(glob.glob(os.path.join(xml_path, "TEST-*.xml"))) if os.path.isdir(xml_path) else [xml_path]
+    suites = []
+    for f in files:
+        root = ET.parse(f).getroot()
+        suites.extend([root] if root.tag == "testsuite" else root.iter("testsuite"))
 
     rows, counts = [], {"passed": 0, "failed": 0, "skipped": 0}
     for suite in suites:

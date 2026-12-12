@@ -5,3 +5,6 @@ venv/
 node_modules/
 reports/
 test-results/
+
+# Selenium (Maven)
+selenium-tests/target/

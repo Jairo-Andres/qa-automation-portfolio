@@ -1,0 +1,51 @@
+Summary,Issue Type,Priority,Labels,Labels,Labels,Description
+[BUG-01] POST /booking con datos incompletos devuelve 500 en vez de 400,Bug,Medium,api,bug-01,,"h3. Pasos para reproducir
+restful-booker · Enviar body {""firstname"":""SoloNombre""}
+
+h3. Resultado esperado
+400 Bad Request indicando los campos que faltan
+
+h3. Resultado obtenido
+500 Internal Server Error
+
+Detalle: docs/BUGS.md#bug-01"
+[BUG-02] DELETE /booking/{id} devuelve 201 Created,Bug,Low,api,bug-02,,"h3. Pasos para reproducir
+restful-booker · Borrar una reserva existente con token válido
+
+h3. Resultado esperado
+200 OK o 204 No Content
+
+h3. Resultado obtenido
+201 Created
+
+Detalle: docs/BUGS.md#bug-02"
+[BUG-03] POST /auth con credenciales incorrectas devuelve 200 OK,Bug,Low,api,bug-03,,"h3. Pasos para reproducir
+restful-booker · Enviar usuario/contraseña incorrectos
+
+h3. Resultado esperado
+401 Unauthorized
+
+h3. Resultado obtenido
+200 OK con {""reason"":""Bad credentials""}
+
+Detalle: docs/BUGS.md#bug-03"
+[BUG-04] /broken_images: 2 de 3 imágenes no cargan,Bug,Medium,ui,bug-04,auto-tc-sel-11,"h3. Pasos para reproducir
+the-internet · Abrir /broken_images
+
+h3. Resultado esperado
+Las 3 imágenes se muestran
+
+h3. Resultado obtenido
+asdf.jpg y hjkl.jpg devuelven 404 (naturalWidth = 0). Detectado por TC-SEL-11
+
+Detalle: docs/BUGS.md#bug-04"
+"[BUG-05] /typos: errata aleatoria ""won,t"" en el texto",Bug,Low,ui,bug-05,auto-tc-sel-12,"h3. Pasos para reproducir
+the-internet · Recargar /typos varias veces
+
+h3. Resultado esperado
+El texto dice ""won't"" en todas las cargas
+
+h3. Resultado obtenido
+En algunas cargas aparece ""won,t"". Detectado por TC-SEL-12
+
+Detalle: docs/BUGS.md#bug-05"

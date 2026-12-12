@@ -1,0 +1,110 @@
+Summary,Issue Type,Priority,Labels,Labels,Labels,Labels,Description
+[TC-SEL-01] Login correcto lleva al área segura,Task,High,test-case,selenium,tc-sel-01,smoke,"h3. Pasos
+1. Abrir /login
+2. Usuario tomsmith / SuperSecretPassword!
+3. Pulsar Login
+
+h3. Resultado esperado
+Redirige a /secure y muestra 'You logged into a secure area!'
+
+h3. Automatización
+selenium-tests · LoginTest.tc01_*"
+[TC-SEL-02] Login con credenciales inválidas muestra error (3 combinaciones),Task,High,test-case,selenium,tc-sel-02,login,"h3. Pasos
+1. Abrir /login
+2. Probar: contraseña incorrecta, usuario inexistente, campos vacíos
+
+h3. Resultado esperado
+Permanece en /login y muestra el error de usuario o contraseña
+
+h3. Automatización
+selenium-tests · LoginTest.tc02_*"
+[TC-SEL-03] Logout cierra la sesión,Task,Medium,test-case,selenium,tc-sel-03,login,"h3. Pasos
+1. Iniciar sesión
+2. Pulsar Logout
+3. Abrir /secure directamente
+
+h3. Resultado esperado
+Vuelve a /login y bloquea /secure con 'You must login...'
+
+h3. Automatización
+selenium-tests · LoginTest.tc03_*"
+[TC-SEL-04] Contenido cargado de forma asíncrona aparece,Task,Medium,test-case,selenium,tc-sel-04,waits,"h3. Pasos
+1. Abrir /dynamic_loading/1 y /2
+2. Pulsar Start
+
+h3. Resultado esperado
+Aparece 'Hello World!' sin esperas fijas
+
+h3. Automatización
+selenium-tests · DynamicContentTest.tc04_*"
+[TC-SEL-05] Aceptar un alert de JavaScript,Task,Low,test-case,selenium,tc-sel-05,alerts,"h3. Pasos
+1. Abrir /javascript_alerts
+2. Pulsar 'Click for JS Alert' y aceptar
+
+h3. Resultado esperado
+Texto del alert correcto y resultado 'You successfully clicked an alert'
+
+h3. Automatización
+selenium-tests · AlertsTest.tc05_*"
+[TC-SEL-06] Cancelar un confirm de JavaScript,Task,Low,test-case,selenium,tc-sel-06,alerts,"h3. Pasos
+1. Pulsar 'Click for JS Confirm'
+2. Cancelar
+
+h3. Resultado esperado
+Resultado 'You clicked: Cancel'
+
+h3. Automatización
+selenium-tests · AlertsTest.tc06_*"
+[TC-SEL-07] Escribir en un prompt de JavaScript,Task,Low,test-case,selenium,tc-sel-07,alerts,"h3. Pasos
+1. Pulsar 'Click for JS Prompt'
+2. Escribir 'Selenium' y aceptar
+
+h3. Resultado esperado
+Resultado 'You entered: Selenium'
+
+h3. Automatización
+selenium-tests · AlertsTest.tc07_*"
+[TC-SEL-08] Marcar y desmarcar checkboxes,Task,Low,test-case,selenium,tc-sel-08,forms,"h3. Pasos
+1. Abrir /checkboxes
+2. Invertir ambos checkboxes
+
+h3. Resultado esperado
+Estado inicial [no, sí] pasa a [sí, no]
+
+h3. Automatización
+selenium-tests · FormElementsTest.tc08_*"
+[TC-SEL-09] Seleccionar opción de la lista desplegable,Task,Low,test-case,selenium,tc-sel-09,forms,"h3. Pasos
+1. Abrir /dropdown
+2. Elegir 'Option 2'
+
+h3. Resultado esperado
+Queda seleccionada 'Option 2'
+
+h3. Automatización
+selenium-tests · FormElementsTest.tc09_*"
+[TC-SEL-10] Subir un archivo,Task,Medium,test-case,selenium,tc-sel-10,upload,"h3. Pasos
+1. Abrir /upload
+2. Adjuntar evidencia-qa.txt
+3. Pulsar Upload
+
+h3. Resultado esperado
+Título 'File Uploaded!' y nombre del archivo
+
+h3. Automatización
+selenium-tests · UploadTest.tc10_*"
+[TC-SEL-11] Todas las imágenes de la página cargan,Task,Medium,test-case,selenium,tc-sel-11,known-bug,"h3. Pasos
+1. Abrir /broken_images
+
+h3. Resultado esperado
+Las 3 imágenes cargan (falla: BUG-04)
+
+h3. Automatización
+selenium-tests · KnownBugsTest.tc11_*"
+[TC-SEL-12] El texto no contiene erratas,Task,Low,test-case,selenium,tc-sel-12,known-bug,"h3. Pasos
+1. Abrir /typos 20 veces
+
+h3. Resultado esperado
+El texto siempre dice ""won't"" (falla: BUG-05)
+
+h3. Automatización
+selenium-tests · KnownBugsTest.tc12_*"

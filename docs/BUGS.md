@@ -53,3 +53,33 @@ Un health check debería devolver `200 OK`. No es grave, pero es otra inconsiste
 restful-booker reinicia su estado periódicamente: se pierden los tokens y las reservas, y los ids vuelven a empezar desde números bajos.
 Si ocurre durante una ejecución, las peticiones autenticadas devuelven `403` aunque el token se acabara de crear.
 Se detectó en CI (el PATCH tardó 6 s y devolvió 403, y la siguiente reserva creada recibió el id 24). Por eso el pipeline reintenta la colección una vez si falla.
+
+---
+
+## Bugs encontrados con Selenium (the-internet.herokuapp.com)
+
+Los tests que los detectan están en [KnownBugsTest.java](../selenium-tests/src/test/java/com/jairo/qa/tests/KnownBugsTest.java). Describen el comportamiento **esperado**, así que fallan mientras el bug exista; se excluyen de la ejecución normal (grupo `known-bug`) y se lanzan con `mvn test -Pknown-bugs`.
+
+### BUG-04 · `/broken_images`: 2 de 3 imágenes no cargan
+
+| Campo | Valor |
+|---|---|
+| Severidad | Media |
+| Caso | TC-SEL-11 |
+| Pasos | Abrir `/broken_images` |
+| Resultado esperado | Las 3 imágenes se muestran |
+| Resultado obtenido | `asdf.jpg` y `hjkl.jpg` devuelven 404; el navegador las deja con `naturalWidth = 0` |
+| Cómo se detecta | El test evalúa `naturalWidth` de cada `<img>` con JavaScript, porque `isDisplayed()` devuelve `true` aunque la imagen esté rota |
+
+---
+
+### BUG-05 · `/typos`: errata aleatoria en el texto
+
+| Campo | Valor |
+|---|---|
+| Severidad | Baja |
+| Caso | TC-SEL-12 |
+| Pasos | Recargar `/typos` varias veces |
+| Resultado esperado | El texto dice *"won't"* en todas las cargas |
+| Resultado obtenido | En algunas cargas aparece *"won,t"* |
+| Cómo se detecta | Al ser intermitente, el test recarga la página 20 veces en la misma sesión; un fallo puntual no se vería con una sola carga |

@@ -74,3 +74,81 @@ jobs:
         with:
           name: api-report
           path: reports/
+
+  selenium-tests:
+    name: UI tests (Selenium + Java)
+    runs-on: ubuntu-latest
+    env:
+      BROWSER: chrome
+      JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+    defaults:
+      run:
+        working-directory: selenium-tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Ejecutar tests de Selenium
+        run: mvn -B test -Dbrowser=$BROWSER
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 ../scripts/test_summary.py "🧪 UI tests (Selenium + Java)" target/surefire-reports
+
+      - name: Registrar fallos en Jira
+        if: failure()
+        run: python3 ../scripts/jira_sync.py target/surefire-reports
+
+      - name: Subir reporte y capturas
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: selenium-report
+          path: |
+            selenium-tests/target/surefire-reports/
+            selenium-tests/target/screenshots/
+
+  # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
+  # Solo corren el lunes o a mano, y no ponen el pipeline en rojo: sirven para
+  # comprobar en Jira si cada bug sigue abierto (el script comenta en el bug existente).
+  selenium-known-bugs:
+    name: Bugs conocidos (Selenium)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      BROWSER: chrome
+      JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      JIRA_PROJECT_KEY: ${{ secrets.JIRA_PROJECT_KEY }}
+    defaults:
+      run:
+        working-directory: selenium-tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Ejecutar tests de bugs conocidos
+        run: mvn -B test -Pknown-bugs
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 ../scripts/test_summary.py "🐞 Bugs conocidos (Selenium)" target/surefire-reports
+
+      - name: Actualizar bugs en Jira
+        if: failure()
+        run: python3 ../scripts/jira_sync.py target/surefire-reports
