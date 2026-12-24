@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "0 7 * * 1"   # cada lunes, para detectar cambios en las webs de demo
 
+env:
+  # Maven Central a veces responde 429 (demasiadas peticiones): más reintentos, con espera creciente
+  MAVEN_OPTS: -Daether.connector.http.retryHandler.count=6
+
 jobs:
   ui-tests:
     name: UI tests (Playwright)
