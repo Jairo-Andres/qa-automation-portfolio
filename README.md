@@ -16,6 +16,7 @@ Proyecto de automatización de pruebas **web, móviles y de API**, con pruebas d
 | **Móvil** | Java · Appium · UiAutomator2 · JUnit 5 | My Demo App (misma app, en código) |
 | **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 | **API REST** | Java · REST Assured · JSON Schema · JUnit 5 | restful-booker (misma API, en código) |
+| **Base de datos** | SQL · Python · pytest · PostgreSQL y SQLite | Base de reservas propia |
 | **Rendimiento** | k6 (carga y estrés, umbrales que hacen fallar el CI) | restful-booker |
 | **Accesibilidad** | axe-core · Playwright (WCAG 2.1 A/AA) | saucedemo.com |
 
@@ -80,6 +81,13 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - Datos únicos por escenario, que se borran al terminar.
 - Más detalle en [serenity-tests/](serenity-tests/).
 
+### Base de datos con SQL (13 casos · 40 pruebas)
+- **Integridad:** restricciones, claves foráneas, reservas que no se solapan y transacciones.
+- **Consultas de negocio:** `JOIN`, agregaciones y funciones de ventana, con resultados calculados a mano.
+- **Auditoría de datos:** encuentra duplicados, registros huérfanos, solapes y cobros de más en datos importados.
+- Las mismas pruebas en PostgreSQL y SQLite.
+- Más detalle en [database-tests/](database-tests/).
+
 ### API con REST Assured + Java (11 tests + 3 de bugs conocidos)
 - Autenticación, CRUD completo (crear, consultar, buscar, PUT, PATCH, borrar y comprobar 404) y validación con **JSON Schema**.
 - Casos negativos: modificar sin token, borrar con token inválido y recurso inexistente.
@@ -133,6 +141,7 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 ├── serenity-tests/     # Maven: Screenplay con Serenity BDD (web y API)
 ├── mobile-tests/       # flujos de Maestro para Android
 ├── appium-tests/       # Maven: Page Objects y tests de Appium
+├── database-tests/     # pytest: esquema, consultas y auditorías en SQL
 ├── performance/k6/     # pruebas de carga y estrés
 ├── api-tests/
 │   ├── rest-assured/   # Maven: tests de API en Java
@@ -222,6 +231,13 @@ mvn clean verify -Pknown-bugs     # solo los bugs conocidos (fallan)
 
 Informe: `serenity-tests/target/site/serenity/index.html`.
 
+### Pruebas de base de datos
+```bash
+cd database-tests
+pip install -r requirements.txt
+pytest                      # SQLite en memoria, sin instalar nada más
+```
+
 ### Pruebas de accesibilidad
 Con el entorno de los tests de UI ya instalado, más `npm ci` (instala axe-core):
 ```bash
@@ -269,7 +285,7 @@ También se puede importar la colección y el environment de `api-tests/postman/
 
 En la pestaña **Actions**, al abrir cualquier ejecución:
 - **Summary** muestra una tabla con cada prueba de UI y de API y su resultado (generada por [scripts/test_summary.py](scripts/test_summary.py) a partir de los reportes JUnit).
-- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber, Serenity, Maestro y Appium) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 15 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
+- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber, Serenity, Maestro, Appium y SQL) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 15 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
 - Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report`, `serenity-report`, `maestro-report` y `appium-report`, entre otros.
 
 ---

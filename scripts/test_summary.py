@@ -25,7 +25,7 @@ def group_of(suite: ET.Element, testcase: ET.Element) -> str:
     # newman: un testsuite por petición, con el nombre de la petición
     classname = testcase.get("classname", "")
     # maestro: classname = "movil.Login" (propiedad junitClassname del flujo) -> "Login"
-    if classname.startswith(("ui-tests", "com.jairo.qa", "movil.")):
+    if classname.startswith(("ui-tests", "tests.", "com.jairo.qa", "movil.")):
         return classname.split(".")[-1]
     return suite.get("name", classname)
 
