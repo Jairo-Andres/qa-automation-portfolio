@@ -461,6 +461,58 @@ jobs:
           name: allure-results-serenity
           path: serenity-tests/target/allure-results/
 
+  # En local se usa SQLite; aquí, las mismas pruebas con cada motor
+  database-tests:
+    name: Base de datos (SQL · ${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: SQLite
+            url: ""
+          - engine: PostgreSQL
+            url: postgresql://postgres:postgres@localhost:5432/postgres
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres     # base temporal, solo existe durante el job
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: ${{ matrix.url }}
+    defaults:
+      run:
+        working-directory: database-tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: database-tests/requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar pruebas de SQL
+        run: pytest
+
+      - name: Resumen de resultados
+        if: always()
+        run: python ../scripts/test_summary.py "🗄️ Base de datos (SQL · ${{ matrix.engine }})" reports/junit.xml
+
+      # Solo los de PostgreSQL, para no duplicar cada caso en el reporte
+      - name: Subir resultados de Allure
+        if: always() && matrix.engine == 'PostgreSQL'
+        uses: actions/upload-artifact@v5
+        with:
+          name: allure-results-database
+          path: database-tests/reports/allure-results/
+
   # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
   # Corren en cada push para que aparezcan en el reporte, sin poner el pipeline en rojo.
   # Jira solo se actualiza el lunes o a mano, para no repetir el mismo comentario en cada push.
@@ -505,10 +557,10 @@ jobs:
           name: allure-results-known-bugs
           path: selenium-tests/target/allure-results/
 
-  # Reporte de Allure (Selenium, REST Assured, Cucumber, Serenity, Maestro y Appium) publicado en GitHub Pages, con historial.
+  # Reporte de Allure (Selenium, REST Assured, Cucumber, Serenity, Maestro, Appium y SQL) publicado en GitHub Pages, con historial.
   allure-report:
     name: Reporte Allure → GitHub Pages
-    needs: [selenium-tests, api-rest-assured, selenium-known-bugs, bdd-tests, mobile-tests, appium-tests, serenity-tests]
+    needs: [selenium-tests, api-rest-assured, selenium-known-bugs, bdd-tests, mobile-tests, appium-tests, serenity-tests, database-tests]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -549,6 +601,7 @@ jobs:
           App.Screenplay=https://automationintesting.online
           App.Movil=Sauce Labs My Demo App 2.3.0 (Android 11)
           API=https://restful-booker.herokuapp.com
+          BaseDeDatos=PostgreSQL 17
           Java=21 (Temurin)
           Commit=${GITHUB_SHA::7}
           EOF
