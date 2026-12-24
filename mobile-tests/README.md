@@ -43,6 +43,7 @@ El reporte JUnit, las capturas y los registros quedan en `reports/maestro/`.
 
 ```
 mobile-tests/
+├── download_app.sh   # descarga la app y comprueba su SHA-256 (también la usa Appium)
 ├── run.sh            # instala la app y lanza la suite (igual en local y en CI)
 └── maestro/
     ├── flows/        # un archivo por caso de prueba
@@ -51,5 +52,5 @@ mobile-tests/
 ```
 
 - **Flujos independientes:** cada uno borra los datos de la app al empezar.
-- **App fijada:** `run.sh` comprueba el SHA-256 del APK, así que un cambio en la app no altera los resultados sin avisar.
+- **App fijada:** `download_app.sh` comprueba el SHA-256 del APK, así que un cambio en la app no altera los resultados sin avisar.
 - **Selectores por `id`:** son más estables que los textos.

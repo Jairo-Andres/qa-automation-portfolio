@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: "0 7 * * 1"   # cada lunes, para detectar cambios en las webs de demo
 
+# Cada módulo de Maven tiene su propia caché (cache-dependency-path): con una compartida solo se guardan
+# las dependencias del primer job que termina y el resto las descarga en cada ejecución.
+env:
+  # Maven Central a veces responde 429 (demasiadas peticiones): más reintentos, con espera creciente
+  MAVEN_OPTS: -Daether.connector.http.retryHandler.count=6
+
 jobs:
   ui-tests:
     name: UI tests (Playwright)
@@ -163,6 +169,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: selenium-tests/pom.xml
 
       - name: Ejecutar tests de Selenium
         run: mvn -B test -Dbrowser=$BROWSER
@@ -208,6 +215,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: api-tests/rest-assured/pom.xml
 
       - name: Ejecutar tests de REST Assured
         run: mvn -B test
@@ -244,6 +252,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: bdd-tests/pom.xml
 
       - name: Ejecutar escenarios
         run: mvn -B test
@@ -341,6 +350,117 @@ jobs:
           name: allure-results-mobile
           path: reports/maestro/allure-results/
 
+  # Login y compra de la misma app que Maestro, automatizados en Java para comparar los dos enfoques
+  appium-tests:
+    name: Móvil Android (Appium + Java)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: appium-tests/pom.xml
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Instalar Appium y el driver de Android
+        run: |
+          npm install -g appium@4.1.0
+          appium driver install uiautomator2@10.12.0
+
+      # Compila y descarga dependencias antes de arrancar el emulador
+      - name: Compilar los tests
+        working-directory: appium-tests
+        run: mvn -B test-compile
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Ejecutar tests en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: appium-tests/run.sh
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 scripts/test_summary.py "📱 Móvil Android (Appium + Java)" appium-tests/target/surefire-reports
+
+      - name: Subir reporte, capturas y registro de Appium
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: appium-report
+          path: |
+            appium-tests/target/surefire-reports/
+            appium-tests/target/screenshots/
+            appium-tests/target/appium.log
+
+      - name: Subir resultados de Allure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: allure-results-appium
+          path: appium-tests/target/allure-results/
+
+  # Patrón Screenplay: el mismo actor combina la API y la web de un hotel de práctica
+  serenity-tests:
+    name: Screenplay (Serenity BDD)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: serenity-tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: serenity-tests/pom.xml
+
+      - name: Ejecutar escenarios y generar el informe
+        run: mvn -B verify
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 ../scripts/test_summary.py "🎭 Screenplay (Serenity BDD)" target/surefire-reports
+
+      - name: Subir informe de Serenity
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: serenity-report
+          path: serenity-tests/target/site/serenity/
+
+      # Falla a propósito (BUG-17): se ejecuta para el reporte, sin bloquear el pipeline
+      - name: Ejecutar escenarios de bugs conocidos
+        if: always()
+        continue-on-error: true
+        run: mvn -B verify -Pknown-bugs
+
+      - name: Subir resultados de Allure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: allure-results-serenity
+          path: serenity-tests/target/allure-results/
+
   # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
   # Corren en cada push para que aparezcan en el reporte, sin poner el pipeline en rojo.
   # Jira solo se actualiza el lunes o a mano, para no repetir el mismo comentario en cada push.
@@ -365,6 +485,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: selenium-tests/pom.xml
 
       - name: Ejecutar tests de bugs conocidos
         run: mvn -B test -Pknown-bugs
@@ -384,10 +505,10 @@ jobs:
           name: allure-results-known-bugs
           path: selenium-tests/target/allure-results/
 
-  # Reporte de Allure (Selenium, REST Assured, Cucumber y Maestro) publicado en GitHub Pages, con historial.
+  # Reporte de Allure (Selenium, REST Assured, Cucumber, Serenity, Maestro y Appium) publicado en GitHub Pages, con historial.
   allure-report:
     name: Reporte Allure → GitHub Pages
-    needs: [selenium-tests, api-rest-assured, selenium-known-bugs, bdd-tests, mobile-tests]
+    needs: [selenium-tests, api-rest-assured, selenium-known-bugs, bdd-tests, mobile-tests, appium-tests, serenity-tests]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -425,6 +546,7 @@ jobs:
           Navegador=Chrome (y Firefox en CI)
           App.UI=https://the-internet.herokuapp.com
           App.BDD=https://www.saucedemo.com
+          App.Screenplay=https://automationintesting.online
           App.Movil=Sauce Labs My Demo App 2.3.0 (Android 11)
           API=https://restful-booker.herokuapp.com
           Java=21 (Temurin)

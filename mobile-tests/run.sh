@@ -11,21 +11,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SUITE="${1:-flows}"
-APP_VERSION="2.3.0"
-APK_NAME="mda-2.3.0-27.apk"
-APK_SHA256="bd3a3d6f2d50e076b2701ed2cc6a0ca82157b40a7033cf5be9f5d084b6591ec8"
-APK="mobile-tests/.cache/$APK_NAME"
+APK="mobile-tests/.cache/mda-2.3.0-27.apk"
 OUT="reports/maestro"
 
 export MAESTRO_CLI_NO_ANALYTICS=1
 
-mkdir -p "$(dirname "$APK")" "$OUT"
-if [ ! -f "$APK" ]; then
-  curl -fsSL --retry 3 -o "$APK" \
-    "https://github.com/saucelabs/my-demo-app-android/releases/download/$APP_VERSION/$APK_NAME"
-fi
-# La versión está fijada: si el archivo publicado cambia, la ejecución se detiene aquí
-echo "$APK_SHA256  $APK" | sha256sum --check --quiet
+mkdir -p "$OUT"
+mobile-tests/download_app.sh
 
 run_suite() {
   maestro test "mobile-tests/maestro/$1" \
