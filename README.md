@@ -23,6 +23,8 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 
 ---
 
+📋 **[Plan de pruebas](docs/PLAN-DE-PRUEBAS.md):** alcance, riesgos, prioridades, criterios para aprobar una versión y estado actual de cada aplicación.
+
 ## Qué se prueba
 
 ### UI (15 tests)
@@ -136,6 +138,7 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 │   ├── rest-assured/   # Maven: tests de API en Java
 │   └── postman/        # colección y environment de Postman
 ├── docs/
+│   ├── PLAN-DE-PRUEBAS.md # alcance, riesgos y criterios
 │   ├── BUGS.md         # bugs encontrados
 │   ├── TRAZABILIDAD.md # matriz de trazabilidad
 │   ├── ROADMAP.md      # próximos pasos
