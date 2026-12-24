@@ -80,13 +80,13 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 
 | Requisito | Caso | Test | Resultado |
 |---|---|---|:---:|
-| REQ-16 Solo entran usuarios válidos | TC-APP-01 | Login correcto | ⏳ |
-| REQ-16 | TC-APP-02 | Usuario bloqueado | ⏳ |
-| REQ-18 El carrito refleja cantidades e importes | TC-APP-03 | Varias unidades desde la ficha | ⏳ |
-| REQ-18 | TC-APP-04 | App en segundo plano | ⏳ |
-| REQ-21 La compra valida los datos y suma el envío | TC-APP-05 | Compra completa | ⏳ |
+| REQ-16 Solo entran usuarios válidos | TC-APP-01 | Login correcto | ✅ |
+| REQ-16 | TC-APP-02 | Usuario bloqueado | ✅ |
+| REQ-18 El carrito refleja cantidades e importes | TC-APP-03 | Varias unidades desde la ficha | ✅ |
+| REQ-18 | TC-APP-04 | App en segundo plano | ✅ |
+| REQ-21 La compra valida los datos y suma el envío | TC-APP-05 | Compra completa | ✅ |
 
-⏳ Pendiente de su primera ejecución en el emulador de GitHub Actions.
+**Cobertura:** 3 requisitos · 5 casos · 5 pasan.
 
 ## Hotel con Serenity
 
