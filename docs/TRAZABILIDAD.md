@@ -57,23 +57,23 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 
 ## App Android con Maestro
 
-⏳ = escrito y con la sintaxis validada, pendiente de su primera ejecución en el emulador de GitHub Actions.
-
 | Requisito | Caso | Flujo | Resultado |
 |---|---|---|:---:|
-| REQ-16 Solo entran usuarios válidos | TC-MOB-01 | Login correcto | ⏳ |
-| REQ-16 | TC-MOB-02 | Usuario bloqueado | ⏳ |
-| REQ-16 | TC-MOB-03 | Usuario y contraseña obligatorios | ⏳ |
-| REQ-16 | TC-MOB-11 | Contraseña incorrecta | ⏳ BUG-13 |
-| REQ-17 El usuario puede cerrar sesión | TC-MOB-04 | Cierre de sesión con confirmación | ⏳ |
-| REQ-18 El carrito refleja cantidades e importes | TC-MOB-05 | Total según la cantidad | ⏳ |
-| REQ-18 | TC-MOB-06 | Bajar la cantidad a cero | ⏳ |
-| REQ-18 | TC-MOB-10 | Añadir una camiseta Bolt | ⏳ BUG-12 |
-| REQ-19 El catálogo se puede ordenar por precio | TC-MOB-07 | Orden ascendente y descendente | ⏳ |
-| REQ-20 Se puede abrir la ficha de cualquier producto | TC-MOB-14 | Segundo producto del catálogo | ⏳ BUG-16 |
-| REQ-21 La compra valida los datos y suma el envío | TC-MOB-08 | Compra completa | ⏳ |
-| REQ-21 | TC-MOB-09 | Datos de envío obligatorios | ⏳ |
-| REQ-21 | TC-MOB-12 | Tarjeta inválida | ⏳ BUG-14 |
-| REQ-21 | TC-MOB-13 | Aviso del campo país | ⏳ BUG-15 |
+| REQ-16 Solo entran usuarios válidos | TC-MOB-01 | Login correcto | ✅ |
+| REQ-16 | TC-MOB-02 | Usuario bloqueado | ✅ |
+| REQ-16 | TC-MOB-03 | Usuario y contraseña obligatorios | ✅ |
+| REQ-16 | TC-MOB-11 | Contraseña incorrecta | ❌ BUG-13 |
+| REQ-17 El usuario puede cerrar sesión | TC-MOB-04 | Cierre de sesión con confirmación | ✅ |
+| REQ-18 El carrito refleja cantidades e importes | TC-MOB-05 | Total según la cantidad | ✅ |
+| REQ-18 | TC-MOB-06 | Bajar la cantidad a cero | ✅ |
+| REQ-18 | TC-MOB-10 | Añadir una camiseta Bolt | ❌ BUG-12 |
+| REQ-19 El catálogo se puede ordenar por precio | TC-MOB-07 | Orden ascendente y descendente | ✅ |
+| REQ-20 Se puede abrir la ficha de cualquier producto | TC-MOB-14 | Segundo producto del catálogo | ❌ BUG-16 |
+| REQ-21 La compra valida los datos y suma el envío | TC-MOB-08 | Compra completa | ✅ |
+| REQ-21 | TC-MOB-09 | Datos de envío obligatorios | ✅ |
+| REQ-21 | TC-MOB-12 | Tarjeta inválida | ❌ BUG-14 |
+| REQ-21 | TC-MOB-13 | Aviso del campo país | ❌ BUG-15 |
+
+**Cobertura:** 6 requisitos · 14 casos · 9 pasan · 5 fallan por bugs conocidos.
 
 > Los requisitos están redactados a partir del comportamiento de las apps de demo (no tienen documentación oficial de requisitos).

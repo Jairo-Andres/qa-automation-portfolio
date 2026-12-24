@@ -187,7 +187,7 @@ Los escenarios están en [bugs_conocidos.feature](../bdd-tests/src/test/resource
 
 ## Bugs de la app Android (My Demo App 2.3.0, Maestro)
 
-Los flujos están en [known-bugs](../mobile-tests/maestro/known-bugs/) y se lanzan con `mobile-tests/run.sh known-bugs`. Es una app de demostración, así que parte de estos defectos son intencionados. Se localizaron revisando el código fuente de la app; la confirmación en el emulador depende de la primera ejecución en GitHub Actions.
+Los flujos están en [known-bugs](../mobile-tests/maestro/known-bugs/) y se lanzan con `mobile-tests/run.sh known-bugs`. Es una app de demostración, así que parte de estos defectos son intencionados. Se localizaron revisando el código fuente de la app y se confirmaron en un emulador con Android 11.
 
 ### BUG-12 · Añadir una camiseta Bolt suma 10 unidades
 
