@@ -18,7 +18,7 @@ Como no hay requisitos oficiales, se han redactado a partir del comportamiento o
 
 ## 2. Alcance
 
-**Incluido:** pruebas funcionales de web, API y Android; reglas de negocio; accesibilidad (WCAG 2.1 A/AA) y rendimiento de la API.
+**Incluido:** pruebas funcionales de web, API y Android; reglas de negocio; integridad de datos con SQL; accesibilidad (WCAG 2.1 A/AA) y rendimiento de la API.
 
 **Fuera de alcance:**
 
@@ -27,7 +27,7 @@ Como no hay requisitos oficiales, se han redactado a partir del comportamiento o
 | Seguridad ofensiva y carga alta | Son servicios públicos de terceros. Solo se comprueba el control de acceso y la carga es moderada |
 | iOS | Requiere macOS; la prioridad es Android |
 | Safari y Edge | Edge comparte motor con Chrome y Safari requiere macOS |
-| Base de datos | No hay acceso a la de ninguna aplicación |
+| Base de datos de las aplicaciones | No hay acceso. Las pruebas de SQL usan una [base de reservas propia](../database-tests/) |
 | Pagos reales | Las tiendas simulan el cobro |
 
 ## 3. Riesgos del producto
@@ -39,7 +39,7 @@ Deciden qué se prueba primero. Prioridad = impacto × probabilidad.
 | Entra alguien sin autorización o se ven datos de otra persona | Alto | Alta | **P1** | Login, sesión y permisos en web, API y móvil |
 | No se puede terminar una compra | Alto | Media | **P1** | Compra completa en Playwright, Cucumber, Maestro y Appium |
 | El importe cobrado es incorrecto | Alto | Media | **P1** | Impuestos, totales y cantidades en Cucumber, Maestro y Appium |
-| Se reserva dos veces la misma habitación | Alto | Media | **P1** | Fechas que se solapan en Serenity |
+| Se reserva dos veces la misma habitación | Alto | Media | **P1** | Fechas que se solapan en Serenity y en la base de datos |
 | La API pierde datos o cambia su formato | Alto | Baja | **P2** | CRUD completo y JSON Schema en Postman y REST Assured |
 | La API responde lento con varios usuarios | Medio | Media | **P2** | Umbrales de k6 |
 | Hay personas que no pueden usar la tienda | Medio | Media | **P2** | axe-core y navegación con teclado |

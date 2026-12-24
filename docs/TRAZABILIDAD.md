@@ -100,4 +100,16 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 
 **Cobertura:** 4 requisitos · 5 casos · 4 pasan · 1 falla por un bug conocido.
 
+## Base de datos con SQL
+
+| Requisito | Casos | Resultado |
+|---|---|:---:|
+| REQ-26 La base rechaza datos no válidos o sin su registro principal | TC-SQL-01 a 03 | ✅ |
+| REQ-24 Una habitación no se reserva dos veces en las mismas fechas | TC-SQL-04 a 06 | ✅ |
+| REQ-27 Una reserva y su pago se guardan juntos o no se guardan | TC-SQL-07 | ✅ |
+| REQ-28 Las consultas de negocio calculan bien | TC-SQL-08 a 11 | ✅ |
+| REQ-29 La auditoría detecta errores en datos importados | TC-SQL-12 y 13 | ✅ |
+
+**Cobertura:** 5 requisitos · 13 casos · 13 pasan.
+
 > Los requisitos están redactados a partir del comportamiento de las apps de demo (no tienen documentación oficial de requisitos).
