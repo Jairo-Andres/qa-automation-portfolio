@@ -229,6 +229,118 @@ jobs:
           name: allure-results-api
           path: api-tests/rest-assured/target/allure-results/
 
+  # Escenarios en Gherkin (español) sobre las reglas de negocio de la tienda
+  bdd-tests:
+    name: BDD (Cucumber + Selenium)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bdd-tests
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Ejecutar escenarios
+        run: mvn -B test
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 ../scripts/test_summary.py "🥒 BDD (Cucumber + Selenium)" target/surefire-reports
+
+      # Fallan a propósito (BUG-08..11): se ejecutan para el reporte, sin bloquear el pipeline
+      - name: Ejecutar escenarios de bugs conocidos
+        if: always()
+        continue-on-error: true
+        run: mvn -B test -Pknown-bugs
+
+      - name: Subir reporte de Cucumber
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: cucumber-report
+          path: bdd-tests/target/cucumber/
+
+      - name: Subir resultados de Allure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: allure-results-bdd
+          path: bdd-tests/target/allure-results/
+
+  # App Android de demo en un emulador con aceleración por hardware (KVM)
+  mobile-tests:
+    name: Móvil Android (Maestro)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MAESTRO_VERSION: "2.14.0"
+      MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Instalar Maestro
+        run: |
+          curl -fsSL --retry 3 -o maestro.zip \
+            "https://github.com/mobile-dev-inc/Maestro/releases/download/cli-${MAESTRO_VERSION}/maestro.zip"
+          echo "$MAESTRO_SHA256  maestro.zip" | sha256sum --check
+          unzip -q maestro.zip -d "$HOME" && rm maestro.zip
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+
+      # Falla en segundos si hay un error de sintaxis, antes de arrancar el emulador
+      - name: Validar la sintaxis de los flujos
+        run: maestro check-syntax mobile-tests/maestro/flows/*.yaml mobile-tests/maestro/known-bugs/*.yaml
+
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Los bugs conocidos fallan a propósito (BUG-12..16): no afectan al resultado del job
+      - name: Ejecutar flujos en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: mobile-tests/run.sh all
+
+      - name: Resumen de resultados
+        if: always()
+        run: python3 scripts/test_summary.py "📱 Móvil Android (Maestro)" reports/maestro/flows.xml
+
+      - name: Convertir resultados a Allure
+        if: always()
+        run: python3 scripts/maestro_to_allure.py reports/maestro/allure-results reports/maestro/flows.xml reports/maestro/known-bugs.xml
+
+      - name: Subir reporte, capturas y registros
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: maestro-report
+          path: |
+            reports/maestro/
+            !reports/maestro/allure-results/
+
+      - name: Subir resultados de Allure
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: allure-results-mobile
+          path: reports/maestro/allure-results/
+
   # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
   # Corren en cada push para que aparezcan en el reporte, sin poner el pipeline en rojo.
   # Jira solo se actualiza el lunes o a mano, para no repetir el mismo comentario en cada push.
@@ -272,10 +384,10 @@ jobs:
           name: allure-results-known-bugs
           path: selenium-tests/target/allure-results/
 
-  # Reporte de Allure (Selenium + REST Assured) publicado en GitHub Pages, con historial.
+  # Reporte de Allure (Selenium, REST Assured, Cucumber y Maestro) publicado en GitHub Pages, con historial.
   allure-report:
     name: Reporte Allure → GitHub Pages
-    needs: [selenium-tests, api-rest-assured, selenium-known-bugs]
+    needs: [selenium-tests, api-rest-assured, selenium-known-bugs, bdd-tests, mobile-tests]
     if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -312,6 +424,8 @@ jobs:
           cat > allure-results/environment.properties <<EOF
           Navegador=Chrome (y Firefox en CI)
           App.UI=https://the-internet.herokuapp.com
+          App.BDD=https://www.saucedemo.com
+          App.Movil=Sauce Labs My Demo App 2.3.0 (Android 11)
           API=https://restful-booker.herokuapp.com
           Java=21 (Temurin)
           Commit=${GITHUB_SHA::7}

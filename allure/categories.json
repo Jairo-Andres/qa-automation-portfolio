@@ -1,11 +1,11 @@
 [
   {
-    "name": "Bugs conocidos (registrados en Jira)",
+    "name": "Bugs conocidos (registrados en docs/BUGS.md)",
     "matchedStatuses": [
       "failed"
     ],
     "messageRegex": ".*",
-    "traceRegex": ".*KnownBugsTest.*|.*KnownApiBugsTest.*"
+    "traceRegex": ".*KnownBugsTest.*|.*KnownApiBugsTest.*|.*bugs_conocidos\\.feature.*|.*movil\\.Bugs conocidos.*"
   },
   {
     "name": "Fallos nuevos: revisar",

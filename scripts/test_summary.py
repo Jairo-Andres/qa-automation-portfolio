@@ -5,6 +5,7 @@ Escribe en $GITHUB_STEP_SUMMARY si existe; si no, por consola.
 """
 import glob
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -23,9 +24,16 @@ def group_of(suite: ET.Element, testcase: ET.Element) -> str:
     # pytest: classname = "ui-tests.tests.test_login" -> "test_login"
     # newman: un testsuite por petición, con el nombre de la petición
     classname = testcase.get("classname", "")
-    if classname.startswith("ui-tests") or classname.startswith("com.jairo.qa"):
+    # maestro: classname = "movil.Login" (propiedad junitClassname del flujo) -> "Login"
+    if classname.startswith(("ui-tests", "com.jairo.qa", "movil.")):
         return classname.split(".")[-1]
     return suite.get("name", classname)
+
+
+def cucumber_name(name: str) -> tuple:
+    # cucumber: "Funcionalidad - [Regla -] Escenario" o "Funcionalidad - ... - Example #1.2: Escenario con sus datos"
+    parts = name.split(" - ")
+    return parts[0], re.sub(r"^Example #[\d.]+: ", "", parts[-1])
 
 
 def build_summary(title: str, xml_path: str) -> str:
@@ -43,9 +51,15 @@ def build_summary(title: str, xml_path: str) -> str:
     for suite in suites:
         for tc in suite.findall("testcase"):
             result = result_of(tc)
+            group, name = group_of(suite, tc), tc.get("name")
+            if tc.get("classname") == "RunCucumberTest":
+                # Los escenarios que el filtro de etiquetas deja fuera no forman parte de esta ejecución
+                if result == "skipped" and "cucumber.filter.tags" in tc.find("skipped").get("message", ""):
+                    continue
+                group, name = cucumber_name(name)
             counts[result] += 1
             seconds = float(tc.get("time") or 0)
-            rows.append(f"| {group_of(suite, tc)} | {tc.get('name')} | {ICONS[result]} | {seconds:.2f}s |")
+            rows.append(f"| {group} | {name} | {ICONS[result]} | {seconds:.2f}s |")
 
     total = sum(counts.values())
     status = "✅ Todo correcto" if counts["failed"] == 0 else f"❌ {counts['failed']} fallidos"
