@@ -16,5 +16,8 @@ public final class HotelPage {
     public static final Target CONFIRMATION = Target.the("confirmación").locatedBy(CONTACT + "h3");
     public static final Target ERRORS = Target.the("avisos").locatedBy(CONTACT + ".alert-danger");
 
+    /** Las habitaciones son lo último en cargarse y desplazan el resto de la página. */
+    public static final Target FIRST_ROOM = Target.the("primera habitación").locatedBy("(//div[contains(@class,'room-card')])[1]");
+
     private HotelPage() {}
 }
