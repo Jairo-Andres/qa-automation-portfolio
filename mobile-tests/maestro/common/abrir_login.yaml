@@ -1,0 +1,10 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- tapOn:
+    id: "menuIV"
+- scrollUntilVisible:
+    element:
+      text: "Log In"
+- tapOn: "Log In"
+- assertVisible:
+    id: "loginBtn"

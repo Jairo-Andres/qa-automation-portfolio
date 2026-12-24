@@ -1,0 +1,17 @@
+# Añade una mochila, abre el carrito y, al no haber sesión, la app pide login antes del envío
+appId: com.saucelabs.mydemoapp.android
+---
+- runFlow: abrir_app.yaml
+- runFlow:
+    file: anadir_producto.yaml
+    env:
+      POSICION: "0"
+      PRODUCTO: "Sauce Labs Backpack"
+- runFlow: abrir_carrito.yaml
+- tapOn: "Proceed To Checkout|Confirms products for checkout"
+- runFlow:
+    file: iniciar_sesion.yaml
+    env:
+      USUARIO: "bod@example.com"
+      CLAVE: "10203040"
+- assertVisible: "Enter a shipping address"

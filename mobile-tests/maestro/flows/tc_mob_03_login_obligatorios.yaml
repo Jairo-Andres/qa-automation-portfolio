@@ -1,0 +1,23 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-03 · El login exige usuario y contraseña"
+tags:
+  - login
+properties:
+  junitId: "TC-MOB-03"
+  junitClassname: "movil.Login"
+  severity: "normal"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow: ../common/abrir_login.yaml
+# Todo vacío: primero reclama el usuario
+- tapOn:
+    id: "loginBtn"
+- assertVisible: "Username is required"
+# Solo con usuario: reclama la contraseña y retira el primer aviso
+- runFlow:
+    file: ../common/escribir.yaml
+    env: { CAMPO: "nameET", VALOR: "bod@example.com" }
+- tapOn:
+    id: "loginBtn"
+- assertVisible: "Enter Password"
+- assertNotVisible: "Username is required"

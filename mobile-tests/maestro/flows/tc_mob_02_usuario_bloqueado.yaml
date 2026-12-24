@@ -1,0 +1,19 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-02 · Un usuario bloqueado no puede entrar"
+tags:
+  - login
+properties:
+  junitId: "TC-MOB-02"
+  junitClassname: "movil.Login"
+  severity: "critical"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow: ../common/abrir_login.yaml
+- runFlow:
+    file: ../common/iniciar_sesion.yaml
+    env:
+      USUARIO: "alice@example.com"
+      CLAVE: "10203040"
+- assertVisible: "Sorry this user has been locked out."
+- assertVisible:
+    id: "loginBtn"

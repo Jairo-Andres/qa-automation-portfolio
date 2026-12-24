@@ -1,0 +1,24 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-10 · Añadir 1 camiseta Bolt suma 1 unidad (BUG-12)"
+tags:
+  - known-bug
+  - carrito
+properties:
+  junitId: "TC-MOB-10"
+  junitClassname: "movil.Bugs conocidos"
+  severity: "critical"
+---
+- runFlow: ../common/abrir_app.yaml
+# Por precio ascendente la Bolt queda en tercera posición
+- runFlow:
+    file: ../common/ordenar.yaml
+    env: { ORDEN: "Price - Ascending" }
+- runFlow:
+    file: ../common/anadir_producto.yaml
+    env:
+      POSICION: "2"
+      PRODUCTO: "Sauce Labs Bolt T-Shirt"
+- runFlow: ../common/abrir_carrito.yaml
+- assertVisible:
+    id: "itemsTV"
+    text: "1 Items"          # hoy muestra "10 Items"

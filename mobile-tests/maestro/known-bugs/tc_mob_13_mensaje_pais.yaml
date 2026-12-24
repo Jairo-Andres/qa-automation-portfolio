@@ -1,0 +1,19 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-13 · El aviso del país indica qué dato falta (BUG-15)"
+tags:
+  - known-bug
+  - compra
+properties:
+  junitId: "TC-MOB-13"
+  junitClassname: "movil.Bugs conocidos"
+  severity: "trivial"
+---
+- runFlow: ../common/ir_a_envio.yaml
+- tapOn:
+    id: "paymentBtn"
+- scrollUntilVisible:
+    element:
+      id: "countryET"
+- assertVisible:
+    id: "countryErrorTV"
+    text: "Please provide your country.*"    # hoy el texto se corta en "Please provide your"

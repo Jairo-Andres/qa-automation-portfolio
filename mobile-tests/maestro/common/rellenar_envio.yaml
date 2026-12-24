@@ -1,0 +1,21 @@
+# Rellena los datos de envío obligatorios y pasa al pago
+appId: com.saucelabs.mydemoapp.android
+---
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "fullNameET", VALOR: "Ana Garcia" }
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "address1ET", VALOR: "Calle 10 20-30" }
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "cityET", VALOR: "Bogota" }
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "zipET", VALOR: "110111" }
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "countryET", VALOR: "Colombia" }
+- tapOn:
+    id: "paymentBtn"
+- assertVisible: "Enter a payment method"

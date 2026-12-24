@@ -1,0 +1,16 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-09 · Los datos de envío son obligatorios"
+tags:
+  - compra
+properties:
+  junitId: "TC-MOB-09"
+  junitClassname: "movil.Compra"
+  severity: "critical"
+---
+- runFlow: ../common/ir_a_envio.yaml
+- tapOn:
+    id: "paymentBtn"
+- assertVisible: "Please provide your full name."
+- assertVisible: "Please provide your address."
+# Sigue en la pantalla de envío
+- assertNotVisible: "Enter a payment method"

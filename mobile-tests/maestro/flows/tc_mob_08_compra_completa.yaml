@@ -1,0 +1,25 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-08 · Compra completa con gastos de envío"
+tags:
+  - smoke
+  - compra
+properties:
+  junitId: "TC-MOB-08"
+  junitClassname: "movil.Compra"
+  severity: "blocker"
+---
+- runFlow: ../common/ir_a_envio.yaml
+- runFlow: ../common/rellenar_envio.yaml
+- runFlow:
+    file: ../common/rellenar_pago.yaml
+    env:
+      TARJETA: "4111111111111111"    # número de prueba público, no es una tarjeta real
+# 29.99 del producto + 5.99 de envío
+- assertVisible: "Review your order"
+- assertVisible:
+    id: "totalAmountTV"
+    text: "\\$ 35.98"
+- tapOn:
+    id: "paymentBtn"
+- assertVisible: "Checkout Complete"
+- assertVisible: "Thank you for your order"

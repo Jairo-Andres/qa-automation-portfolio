@@ -1,0 +1,8 @@
+# Cambia el orden del catálogo. Variable: ORDEN ("Price - Ascending", "Name - Descending"...)
+appId: com.saucelabs.mydemoapp.android
+---
+- tapOn:
+    id: "sortIV"
+- tapOn: ${ORDEN}
+- assertVisible:
+    id: "productRV"

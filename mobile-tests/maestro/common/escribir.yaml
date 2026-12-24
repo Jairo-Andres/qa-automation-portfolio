@@ -1,0 +1,10 @@
+# Escribe en un campo de formulario. Variables: CAMPO (id) y VALOR
+appId: com.saucelabs.mydemoapp.android
+---
+- scrollUntilVisible:
+    element:
+      id: ${CAMPO}
+- tapOn:
+    id: ${CAMPO}
+- inputText: ${VALOR}
+- hideKeyboard
