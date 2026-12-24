@@ -4,16 +4,18 @@
 
 📊 **Reporte de Allure (último run):** https://jairo-andres.github.io/qa-automation-portfolio/
 
-Proyecto de automatización de pruebas funcionales, de **rendimiento** y de **accesibilidad**, con reporte de Allure y gestión de casos y bugs en Jira:
+Proyecto de automatización de pruebas **web, móviles y de API**, con pruebas de **rendimiento** y **accesibilidad**, escenarios **BDD** en español, reporte de Allure y gestión de casos y bugs en Jira:
 
 | Parte | Herramientas | Aplicación bajo prueba |
 |---|---|---|
 | **UI / E2E** | Python · Playwright · pytest · Page Object Model | [saucedemo.com](https://www.saucedemo.com) (tienda online de demo) |
 | **UI / E2E** | Java · Selenium WebDriver · JUnit 5 · AssertJ · Maven · Page Object Model | [the-internet](https://the-internet.herokuapp.com) (app de demo con casos difíciles: alertas, esperas, uploads) |
+| **BDD** | Java · Cucumber · Gherkin en español · Selenium WebDriver | saucedemo.com (reglas de negocio) |
+| **Móvil** | Maestro · Android (emulador en CI) | [My Demo App](https://github.com/saucelabs/my-demo-app-android) (app nativa de la misma tienda) |
+| **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 | **API REST** | Java · REST Assured · JSON Schema · JUnit 5 | restful-booker (misma API, en código) |
 | **Rendimiento** | k6 (carga y estrés, umbrales que hacen fallar el CI) | restful-booker |
 | **Accesibilidad** | axe-core · Playwright (WCAG 2.1 A/AA) | saucedemo.com |
-| **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 
 Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba y los bugs se gestionan en **Jira**, y si un test de Selenium falla el pipeline crea (o actualiza) el bug en Jira automáticamente.
 
@@ -49,6 +51,20 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - Se ejecuta en **Chrome y Firefox** en paralelo (matriz de GitHub Actions).
 - Captura de pantalla automática al fallar (también adjunta en Allure) y navegador configurable (`-Dbrowser=chrome|firefox`, `-Dheadless=false`).
 
+### BDD con Cucumber (8 casos + 4 de bugs conocidos)
+- **Resumen del pedido:** subtotal, impuesto del 8 % y total con distintas combinaciones de productos.
+- **Carrito:** se conserva al cerrar sesión o cancelar la compra y se vacía al confirmarla.
+- **Acceso:** ninguna página interna se abre sin iniciar sesión.
+- Escenarios declarativos en español, que se pueden leer sin saber programar.
+- Más detalle en [bdd-tests/](bdd-tests/).
+
+### Móvil con Maestro (9 flujos + 5 de bugs conocidos)
+- **Login:** acceso correcto, usuario bloqueado, campos obligatorios y cierre de sesión.
+- **Carrito y catálogo:** total según la cantidad, vaciado y orden por precio.
+- **Compra completa:** de la ficha del producto a la confirmación, con gastos de envío.
+- Emulador Android con aceleración KVM en GitHub Actions.
+- Más detalle en [mobile-tests/](mobile-tests/).
+
 ### API con REST Assured + Java (11 tests + 3 de bugs conocidos)
 - Autenticación, CRUD completo (crear, consultar, buscar, PUT, PATCH, borrar y comprobar 404) y validación con **JSON Schema**.
 - Casos negativos: modificar sin token, borrar con token inválido y recurso inexistente.
@@ -63,7 +79,7 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Casos negativos:** modificar sin token, borrar con token inválido, recurso inexistente y body incompleto.
 - Datos de prueba **aleatorios** en cada ejecución (`$randomFirstName`…) para que las pruebas sean independientes.
 
-🐞 Durante las pruebas se encontraron **7 bugs** (3 en la API, 2 en la UI y 2 de accesibilidad) → ver [docs/BUGS.md](docs/BUGS.md).
+🐞 Durante las pruebas se documentaron **16 bugs** (3 en la API, 6 en la UI, 2 de accesibilidad y 5 en la app móvil) → ver [docs/BUGS.md](docs/BUGS.md).
 
 ---
 
@@ -98,6 +114,8 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 │   ├── tests/          # tests de pytest
 │   └── conftest.py     # fixtures (p. ej. usuario ya logueado)
 ├── selenium-tests/     # Maven: pages/, tests/, support/ (driver, capturas)
+├── bdd-tests/          # Maven: escenarios de Cucumber, pasos y Page Objects
+├── mobile-tests/       # flujos de Maestro para Android
 ├── performance/k6/     # pruebas de carga y estrés
 ├── api-tests/
 │   ├── rest-assured/   # Maven: tests de API en Java
@@ -105,8 +123,9 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 ├── docs/
 │   ├── BUGS.md         # bugs encontrados
 │   ├── TRAZABILIDAD.md # matriz de trazabilidad
+│   ├── ROADMAP.md      # próximos pasos
 │   └── jira/           # CSV de casos y bugs + guía de Jira
-├── scripts/            # resumen para GitHub Actions y sincronización con Jira
+├── scripts/            # resumen para GitHub Actions, conversión a Allure y sincronización con Jira
 ├── .github/workflows/  # pipeline de CI
 ├── pytest.ini          # configuración: navegador, capturas, trazas, reporte
 └── package.json        # Newman para ejecutar la colección desde consola
@@ -146,6 +165,26 @@ mvn test -Pknown-bugs                       # solo los tests de bugs conocidos (
 ```
 
 Reportes en `selenium-tests/target/surefire-reports/` y capturas de los fallos en `target/screenshots/`.
+
+### Escenarios de Cucumber
+Requisitos: Java 17+, Maven y Chrome o Firefox.
+
+```bash
+cd bdd-tests
+mvn test                                # suite normal, headless
+mvn test -Dcucumber.filter.tags=@smoke  # solo los críticos
+mvn test -Pknown-bugs                   # solo los bugs conocidos (fallan)
+```
+
+Reporte: `bdd-tests/target/cucumber/reporte.html`.
+
+### Flujos móviles con Maestro
+Requisitos: [Maestro CLI](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli), Java 17+, `adb` y un emulador o móvil Android conectado.
+
+```bash
+mobile-tests/run.sh               # instala la app y ejecuta los flujos
+mobile-tests/run.sh known-bugs    # solo los bugs conocidos (fallan)
+```
 
 ### Pruebas de accesibilidad
 Con el entorno de los tests de UI ya instalado, más `npm ci` (instala axe-core):
@@ -194,8 +233,8 @@ También se puede importar la colección y el environment de `api-tests/postman/
 
 En la pestaña **Actions**, al abrir cualquier ejecución:
 - **Summary** muestra una tabla con cada prueba de UI y de API y su resultado (generada por [scripts/test_summary.py](scripts/test_summary.py) a partir de los reportes JUnit).
-- El job **Reporte Allure** publica el reporte combinado (Selenium + REST Assured) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 5 tests de bugs conocidos (en rojo, enlazados a su bug en Jira); Jira se actualiza con ellos solo en la ejecución semanal o manual.
-- Al final de esa misma página, en **Artifacts**, se descargan los reportes HTML completos (`ui-report` y `api-report`).
+- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber y Maestro) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 14 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
+- Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report` y `maestro-report`, entre otros.
 
 ---
 
@@ -203,8 +242,16 @@ En la pestaña **Actions**, al abrir cualquier ejecución:
 
 - **¿Por qué Playwright y Selenium?** Playwright tiene esperas automáticas y mejores herramientas de depuración (Trace Viewer, Codegen); Selenium + Java sigue siendo el estándar en muchas empresas. Tener ambos muestra las diferencias en la práctica: en Selenium las esperas explícitas, los diálogos y la gestión del driver se hacen a mano.
 - **¿Por qué REST Assured si ya hay Postman?** Postman sirve para explorar y documentar la API; REST Assured la prueba como código, con el mismo control de versiones, revisión y reutilización que el resto del proyecto. Comparar ambos sobre la misma API muestra las ventajas de cada uno.
+- **¿Por qué Cucumber solo en reglas de negocio?** Gherkin aporta cuando alguien no técnico necesita leer o validar el caso, como un cálculo de impuestos. Para comprobar un checkbox solo añadiría una capa más, así que los tests de Selenium existentes no se reescribieron.
+- **¿Por qué Maestro para móvil?** Sus flujos en YAML se leen casi como un caso de prueba manual y esperan solos a que la pantalla responda. Una comparación con Appium está prevista en el [roadmap](docs/ROADMAP.md).
 - **Reporte legible:** los métodos de los Page Objects llevan `@Step`, así cada test se lee como una lista de pasos (*Abrir login → Iniciar sesión como 'tomsmith'*); la contraseña aparece enmascarada.
-- **Bugs conocidos aparte:** un test que falla siempre por un bug ya registrado no debe poner el pipeline en rojo, pero tampoco se borra: se ejecuta en un job semanal que actualiza el bug en Jira.
+- **Bugs conocidos aparte:** un test que falla siempre por un bug ya registrado no debe poner el pipeline en rojo, pero tampoco se borra: se ejecuta aparte, aparece en el reporte y, en el caso de Selenium, actualiza su bug en Jira cada semana.
 - **Page Object Model:** los selectores están en un solo sitio, así que si cambia la web solo hay que tocar la página correspondiente, no todos los tests.
 - **Fixtures de pytest:** `inventory_page` deja al usuario ya logueado, lo que evita repetir el login en cada test.
 - **Tests de API independientes:** cada ejecución crea sus propios datos y los borra al final.
+
+---
+
+## Próximos pasos
+
+Está previsto añadir un pipeline en **Azure DevOps** y una comparación con **Appium**. El diseño y los requisitos están en [docs/ROADMAP.md](docs/ROADMAP.md).

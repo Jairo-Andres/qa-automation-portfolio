@@ -1,4 +1,6 @@
-# Matriz de trazabilidad (Selenium)
+# Matriz de trazabilidad
+
+## UI con Selenium
 
 Requisito → caso de prueba (Jira) → test automatizado → último resultado.
 Las claves de Jira se asignaron al importar [jira/test-cases.csv](jira/test-cases.csv); cada caso lleva la etiqueta `tc-sel-NN`, que es la que usa el pipeline para encontrarlo.
@@ -31,4 +33,47 @@ Los casos de API no están importados en Jira como tareas; los 3 tests de bugs c
 | TC-API-13 | `KnownApiBugsTest.tc13_deleteReturns200or204` | QA-17 (BUG-02) | ❌ |
 | TC-API-14 | `KnownApiBugsTest.tc14_badCredentialsReturn401` | QA-18 (BUG-03) | ❌ |
 
-> Los requisitos están redactados a partir del comportamiento de la app de demo (no tiene documentación oficial de requisitos).
+## Reglas de negocio con Cucumber
+
+Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso es también una etiqueta de Cucumber, así que se puede ejecutar por separado: `mvn test -Dcucumber.filter.tags=@TC-BDD-03`.
+
+| Requisito | Caso | Escenario | Resultado |
+|---|---|---|:---:|
+| REQ-10 El total es la suma de los productos más un 8 % de impuesto | TC-BDD-01 | Desglose correcto (3 combinaciones) | ✅ |
+| REQ-10 | TC-BDD-02 | Quitar un producto actualiza el importe | ✅ |
+| REQ-10 | TC-BDD-11 | El subtotal se muestra con dos decimales | ❌ BUG-10 |
+| REQ-11 El carrito se conserva hasta terminar la compra | TC-BDD-03 | Cerrar sesión y volver a entrar | ✅ |
+| REQ-11 | TC-BDD-04 | Cancelar en los datos de envío | ✅ |
+| REQ-11 | TC-BDD-05 | Cancelar en el resumen | ✅ |
+| REQ-11 | TC-BDD-06 | Se vacía al confirmar el pedido | ✅ |
+| REQ-12 Cada usuario tiene su propio carrito | TC-BDD-10 | Otro usuario en el mismo navegador | ❌ BUG-09 |
+| REQ-13 Las páginas internas exigen sesión | TC-BDD-07 | Abrir 5 páginas sin sesión | ✅ |
+| REQ-13 | TC-BDD-08 | Abrir el catálogo tras cerrar sesión | ✅ |
+| REQ-14 Solo se compra con productos en el carrito | TC-BDD-09 | Comprar con el carrito vacío | ❌ BUG-08 |
+| REQ-15 Un pedido válido se confirma | TC-BDD-06 | Confirmar el pedido | ✅ |
+| REQ-15 | TC-BDD-12 | Confirmar con el perfil `error_user` | ❌ BUG-11 |
+
+**Cobertura:** 6 requisitos · 12 casos · 8 pasan · 4 fallan por bugs conocidos.
+
+## App Android con Maestro
+
+⏳ = escrito y con la sintaxis validada, pendiente de su primera ejecución en el emulador de GitHub Actions.
+
+| Requisito | Caso | Flujo | Resultado |
+|---|---|---|:---:|
+| REQ-16 Solo entran usuarios válidos | TC-MOB-01 | Login correcto | ⏳ |
+| REQ-16 | TC-MOB-02 | Usuario bloqueado | ⏳ |
+| REQ-16 | TC-MOB-03 | Usuario y contraseña obligatorios | ⏳ |
+| REQ-16 | TC-MOB-11 | Contraseña incorrecta | ⏳ BUG-13 |
+| REQ-17 El usuario puede cerrar sesión | TC-MOB-04 | Cierre de sesión con confirmación | ⏳ |
+| REQ-18 El carrito refleja cantidades e importes | TC-MOB-05 | Total según la cantidad | ⏳ |
+| REQ-18 | TC-MOB-06 | Bajar la cantidad a cero | ⏳ |
+| REQ-18 | TC-MOB-10 | Añadir una camiseta Bolt | ⏳ BUG-12 |
+| REQ-19 El catálogo se puede ordenar por precio | TC-MOB-07 | Orden ascendente y descendente | ⏳ |
+| REQ-20 Se puede abrir la ficha de cualquier producto | TC-MOB-14 | Segundo producto del catálogo | ⏳ BUG-16 |
+| REQ-21 La compra valida los datos y suma el envío | TC-MOB-08 | Compra completa | ⏳ |
+| REQ-21 | TC-MOB-09 | Datos de envío obligatorios | ⏳ |
+| REQ-21 | TC-MOB-12 | Tarjeta inválida | ⏳ BUG-14 |
+| REQ-21 | TC-MOB-13 | Aviso del campo país | ⏳ BUG-15 |
+
+> Los requisitos están redactados a partir del comportamiento de las apps de demo (no tienen documentación oficial de requisitos).
