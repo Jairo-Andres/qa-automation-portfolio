@@ -1,0 +1,21 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-11 · Una contraseña incorrecta se rechaza (BUG-13)"
+tags:
+  - known-bug
+  - login
+properties:
+  junitId: "TC-MOB-11"
+  junitClassname: "movil.Bugs conocidos"
+  severity: "critical"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow: ../common/abrir_login.yaml
+- runFlow:
+    file: ../common/iniciar_sesion.yaml
+    env:
+      USUARIO: "bod@example.com"
+      CLAVE: "clave-incorrecta"
+# El menú indica si hay sesión: debería seguir ofreciendo "Log In"
+- tapOn:
+    id: "menuIV"
+- assertVisible: "Log In"

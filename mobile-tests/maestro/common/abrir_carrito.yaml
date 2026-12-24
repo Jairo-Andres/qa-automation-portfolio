@@ -1,0 +1,5 @@
+appId: com.saucelabs.mydemoapp.android
+---
+- tapOn:
+    id: "cartRL"
+- assertVisible: "My Cart|No Items"

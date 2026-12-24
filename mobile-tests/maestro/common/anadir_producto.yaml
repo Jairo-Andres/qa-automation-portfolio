@@ -1,0 +1,18 @@
+# Desde el catálogo, añade 1 unidad de un producto.
+# Variables: POSICION (0 = primero) y PRODUCTO (nombre esperado, para comprobar que se abrió el correcto).
+# Solo la imagen responde al toque, y todas comparten id: por eso se elige por posición.
+appId: com.saucelabs.mydemoapp.android
+---
+- tapOn:
+    id: "productIV"
+    index: ${POSICION}
+- assertVisible:
+    id: "productTV"
+    text: ${PRODUCTO}
+- scrollUntilVisible:
+    element:
+      id: "cartBt"
+- tapOn:
+    id: "cartBt"
+- assertVisible:
+    id: "cartTV"

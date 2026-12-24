@@ -1,5 +1,15 @@
 # Bugs y comportamientos inesperados encontrados
 
+| Origen | Bugs | Detectados con |
+|---|---|---|
+| API restful-booker | BUG-01 a 03 | Postman y REST Assured |
+| the-internet | BUG-04 y 05 | Selenium |
+| saucedemo, accesibilidad | BUG-06 y 07 | axe-core |
+| saucedemo, reglas de negocio | BUG-08 a 11 | Cucumber |
+| My Demo App (Android) | BUG-12 a 16 | Maestro |
+
+## API restful-booker
+
 Durante las pruebas de la API [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) se detectaron los siguientes problemas.
 Los tests de la colección están escritos para **documentar** el comportamiento real sin ocultarlo (cada uno tiene un comentario que apunta aquí).
 
@@ -112,3 +122,131 @@ Las páginas cumplen WCAG 2.1 A/AA sin violaciones críticas ni graves. Sí incu
 | Resultado esperado | El error usa un elemento y un rol ARIA compatibles (p. ej. `role="alert"` en un `<div>`) |
 | Resultado obtenido | El rol se aplica sobre un `<h3>`, donde no está permitido |
 | Impacto | Los lectores de pantalla pueden anunciar el error de forma incorrecta o no anunciarlo |
+
+---
+
+## Bugs de reglas de negocio (saucedemo.com, Cucumber)
+
+Los escenarios están en [bugs_conocidos.feature](../bdd-tests/src/test/resources/features/bugs_conocidos.feature) y se lanzan con `mvn test -Pknown-bugs` desde `bdd-tests/`.
+
+### BUG-08 · Se puede comprar con el carrito vacío
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-BDD-09 |
+| Usuario | `standard_user` |
+| Pasos | Iniciar sesión y abrir el carrito sin añadir productos |
+| Resultado esperado | El botón *Checkout* no está disponible |
+| Resultado obtenido | El botón está habilitado y permite iniciar la compra |
+| Impacto | Se pueden crear pedidos sin productos |
+
+---
+
+### BUG-09 · El carrito de un usuario aparece en la cuenta de otro
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-BDD-10 |
+| Pasos | 1. Entrar como `standard_user` y añadir un producto · 2. Cerrar sesión · 3. Entrar como `visual_user` en el mismo navegador |
+| Resultado esperado | El segundo usuario ve su propio carrito, vacío |
+| Resultado obtenido | Ve el producto que añadió el primero |
+| Causa probable | El carrito se guarda en `localStorage` con la clave `cart-contents`, sin asociarla al usuario, y no se borra al cerrar sesión |
+| Impacto | Privacidad y compras equivocadas en equipos compartidos |
+
+---
+
+### BUG-10 · El subtotal muestra errores de coma flotante
+
+| Campo | Valor |
+|---|---|
+| Severidad | Media |
+| Caso | TC-BDD-11 |
+| Usuario | `standard_user` |
+| Pasos | Añadir *Bike Light* ($9.99) y *Fleece Jacket* ($49.99) y llegar al resumen |
+| Resultado esperado | `Item total: $59.98` |
+| Resultado obtenido | `Item total: $59.980000000000004` |
+| Causa probable | Los precios se suman como `double` y el subtotal se muestra sin redondear; el impuesto y el total sí se redondean |
+| Cómo se detecta | Solo ocurre con algunas combinaciones de productos: se calcularon todas las de hasta tres para elegir una que lo reproduce |
+
+---
+
+### BUG-11 · El perfil `error_user` no puede terminar la compra
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-BDD-12 |
+| Pasos | Entrar como `error_user`, añadir un producto y pulsar *Finish* en el resumen |
+| Resultado esperado | Se confirma el pedido |
+| Resultado obtenido | La página no avanza y no muestra ningún error |
+| Nota | Es un fallo que saucedemo introduce a propósito en este perfil para practicar |
+
+---
+
+## Bugs de la app Android (My Demo App 2.3.0, Maestro)
+
+Los flujos están en [known-bugs](../mobile-tests/maestro/known-bugs/) y se lanzan con `mobile-tests/run.sh known-bugs`. Es una app de demostración, así que parte de estos defectos son intencionados. Se localizaron revisando el código fuente de la app y se confirmaron en un emulador con Android 11.
+
+### BUG-12 · Añadir una camiseta Bolt suma 10 unidades
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-MOB-10 |
+| Pasos | Abrir *Sauce Labs Bolt T-Shirt*, dejar la cantidad en 1 y pulsar *Add to cart* |
+| Resultado esperado | El carrito tiene 1 unidad |
+| Resultado obtenido | El carrito tiene 10 unidades |
+| Impacto | Se cobra diez veces el importe. Con otros productos no ocurre, así que un único caso de carrito no lo detectaría |
+
+---
+
+### BUG-13 · El login acepta cualquier contraseña
+
+| Campo | Valor |
+|---|---|
+| Severidad | Crítica |
+| Caso | TC-MOB-11 |
+| Pasos | Entrar como `bod@example.com` con una contraseña incorrecta |
+| Resultado esperado | Se rechaza el acceso con un mensaje |
+| Resultado obtenido | Se inicia sesión |
+| Impacto | No hay autenticación real: solo se comprueba que los campos no estén vacíos |
+
+---
+
+### BUG-14 · El pago acepta números de tarjeta inválidos
+
+| Campo | Valor |
+|---|---|
+| Severidad | Media |
+| Caso | TC-MOB-12 |
+| Pasos | Escribir `1` como número de tarjeta y pulsar *Review Order* |
+| Resultado esperado | Aviso *"Value looks invalid."* |
+| Resultado obtenido | Se pasa a la revisión del pedido |
+
+---
+
+### BUG-15 · El aviso del campo *Country* está incompleto
+
+| Campo | Valor |
+|---|---|
+| Severidad | Baja |
+| Caso | TC-MOB-13 |
+| Pasos | Pulsar *To Payment* con los datos de envío vacíos |
+| Resultado esperado | Un mensaje como *"Please provide your country."* |
+| Resultado obtenido | *"Please provide your"* |
+
+---
+
+### BUG-16 · La app se cierra al abrir algunos productos
+
+| Campo | Valor |
+|---|---|
+| Severidad | Crítica |
+| Caso | TC-MOB-14 |
+| Pasos | Abrir la app y tocar el segundo producto del catálogo |
+| Resultado esperado | Se abre la ficha del producto |
+| Resultado obtenido | La app se cierra |
+| Causa | El [código del catálogo](https://github.com/saucelabs/my-demo-app-android/blob/2.3.0/app/src/main/java/com/saucelabs/mydemoapp/android/view/fragments/ProductCatalogFragment.java) usa una lista fija de 6 elementos con un valor nulo en la segunda posición |
+| Alcance | Depende de la posición y no del producto. Según el código, también falla del séptimo en adelante |

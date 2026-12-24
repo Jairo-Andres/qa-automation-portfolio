@@ -1,0 +1,26 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-04 · Cerrar sesión pide confirmación y vuelve al login"
+tags:
+  - login
+properties:
+  junitId: "TC-MOB-04"
+  junitClassname: "movil.Login"
+  severity: "critical"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow: ../common/abrir_login.yaml
+- runFlow:
+    file: ../common/iniciar_sesion.yaml
+    env:
+      USUARIO: "bod@example.com"
+      CLAVE: "10203040"
+- tapOn:
+    id: "menuIV"
+- tapOn: "Log Out"
+- assertVisible: "Are you sure you want to logout"
+- tapOn: "LOGOUT"
+- assertVisible:
+    id: "loginBtn"
+- tapOn:
+    id: "menuIV"
+- assertVisible: "Log In"

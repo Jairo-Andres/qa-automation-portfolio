@@ -1,0 +1,33 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-07 · Ordenar el catálogo por precio"
+tags:
+  - catalogo
+properties:
+  junitId: "TC-MOB-07"
+  junitClassname: "movil.Catálogo"
+  severity: "minor"
+---
+- runFlow: ../common/abrir_app.yaml
+# Orden inicial por nombre: el producto más barato no está a la vista
+- assertNotVisible: "\\$ 7.99"
+- runFlow:
+    file: ../common/ordenar.yaml
+    env: { ORDEN: "Price - Ascending" }
+# Catálogo de dos columnas: 7.99 | 9.99 en la primera fila y 15.99 debajo
+- assertVisible:
+    id: "priceTV"
+    text: "\\$ 7.99"
+    leftOf:
+      id: "priceTV"
+      text: "\\$ 9.99"
+    above:
+      id: "priceTV"
+      text: "\\$ 15.99"
+- runFlow:
+    file: ../common/ordenar.yaml
+    env: { ORDEN: "Price - Descending" }
+- assertVisible:
+    id: "priceTV"
+    text: "\\$ 49.99"
+- assertNotVisible: "\\$ 7.99"
+- assertNotVisible: "\\$ 9.99"

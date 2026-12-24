@@ -1,0 +1,17 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-12 · Una tarjeta con formato inválido se rechaza (BUG-14)"
+tags:
+  - known-bug
+  - compra
+properties:
+  junitId: "TC-MOB-12"
+  junitClassname: "movil.Bugs conocidos"
+  severity: "normal"
+---
+- runFlow: ../common/ir_a_envio.yaml
+- runFlow: ../common/rellenar_envio.yaml
+- runFlow:
+    file: ../common/rellenar_pago.yaml
+    env:
+      TARJETA: "1"
+- assertVisible: "Value looks invalid."

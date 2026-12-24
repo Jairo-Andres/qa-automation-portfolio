@@ -1,0 +1,19 @@
+# Rellena la tarjeta y pide revisar el pedido. Variable: TARJETA
+appId: com.saucelabs.mydemoapp.android
+---
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "nameET", VALOR: "Ana Garcia" }
+- runFlow:
+    file: escribir.yaml
+    env:
+      CAMPO: "cardNumberET"
+      VALOR: ${TARJETA}
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "expirationDateET", VALOR: "0330" }
+- runFlow:
+    file: escribir.yaml
+    env: { CAMPO: "securityCodeET", VALOR: "123" }
+- tapOn:
+    id: "paymentBtn"

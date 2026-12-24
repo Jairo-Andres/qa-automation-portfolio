@@ -1,0 +1,9 @@
+# Abre la app con los datos borrados: cada flujo parte de cero y no depende de los demás
+appId: com.saucelabs.mydemoapp.android
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "productRV"
+    timeout: 30000

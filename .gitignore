@@ -11,3 +11,9 @@ selenium-tests/target/
 
 # REST Assured (Maven)
 api-tests/rest-assured/target/
+
+# Cucumber (Maven)
+bdd-tests/target/
+
+# Maestro: APK descargado por mobile-tests/run.sh
+mobile-tests/.cache/

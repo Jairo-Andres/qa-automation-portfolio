@@ -4,6 +4,7 @@ import com.jairo.qa.support.BaseTest;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 
 import java.nio.file.Path;
 
@@ -28,7 +29,10 @@ public class UploadPage extends BasePage {
     public UploadPage upload(Path file) {
         // sendKeys sobre el <input type=file> evita abrir el diálogo nativo del sistema
         driver.findElement(FILE_INPUT).sendKeys(file.toAbsolutePath().toString());
+        // La página de resultado tiene también un <h3>: sin esta espera se podría leer el de la anterior
+        WebElement oldTitle = visible(TITLE);
         click(SUBMIT);
+        waitForReload(oldTitle);
         return this;
     }
 

@@ -1,0 +1,15 @@
+# Rellena y envía el formulario de login ya abierto. Variables: USUARIO y CLAVE
+appId: com.saucelabs.mydemoapp.android
+---
+- runFlow:
+    file: escribir.yaml
+    env:
+      CAMPO: "nameET"
+      VALOR: ${USUARIO}
+- runFlow:
+    file: escribir.yaml
+    env:
+      CAMPO: "passwordET"
+      VALOR: ${CLAVE}
+- tapOn:
+    id: "loginBtn"

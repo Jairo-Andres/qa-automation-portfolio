@@ -1,0 +1,18 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-14 · El segundo producto del catálogo se puede abrir (BUG-16)"
+tags:
+  - known-bug
+  - catalogo
+properties:
+  junitId: "TC-MOB-14"
+  junitClassname: "movil.Bugs conocidos"
+  severity: "blocker"
+---
+- runFlow: ../common/abrir_app.yaml
+- tapOn:
+    id: "productIV"
+    index: 1
+# Hoy la app se cierra al tocarlo
+- assertVisible:
+    id: "productTV"
+    text: "Sauce Labs Backpack \\(green\\)"

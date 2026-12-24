@@ -1,0 +1,22 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-01 · Login correcto abre el catálogo con sesión iniciada"
+tags:
+  - smoke
+  - login
+properties:
+  junitId: "TC-MOB-01"
+  junitClassname: "movil.Login"
+  severity: "blocker"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow: ../common/abrir_login.yaml
+- runFlow:
+    file: ../common/iniciar_sesion.yaml
+    env:
+      USUARIO: "bod@example.com"
+      CLAVE: "10203040"
+- assertVisible:
+    id: "productRV"
+- tapOn:
+    id: "menuIV"
+- assertVisible: "Log Out"

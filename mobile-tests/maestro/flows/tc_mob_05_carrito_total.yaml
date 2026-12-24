@@ -1,0 +1,30 @@
+appId: com.saucelabs.mydemoapp.android
+name: "TC-MOB-05 · El total del carrito cambia con la cantidad"
+tags:
+  - carrito
+properties:
+  junitId: "TC-MOB-05"
+  junitClassname: "movil.Carrito"
+  severity: "critical"
+---
+- runFlow: ../common/abrir_app.yaml
+- runFlow:
+    file: ../common/anadir_producto.yaml
+    env:
+      POSICION: "0"
+      PRODUCTO: "Sauce Labs Backpack"
+- runFlow: ../common/abrir_carrito.yaml
+- assertVisible:
+    id: "itemsTV"
+    text: "1 Items"
+- assertVisible:
+    id: "totalPriceTV"
+    text: "\\$ 29.99"
+- tapOn:
+    id: "plusIV"
+- assertVisible:
+    id: "itemsTV"
+    text: "2 Items"
+- assertVisible:
+    id: "totalPriceTV"
+    text: "\\$ 59.98"
