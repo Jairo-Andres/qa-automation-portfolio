@@ -7,6 +7,7 @@
 | saucedemo, accesibilidad | BUG-06 y 07 | axe-core |
 | saucedemo, reglas de negocio | BUG-08 a 11 | Cucumber |
 | My Demo App (Android) | BUG-12 a 16 | Maestro |
+| Shady Meadows B&B (hotel) | BUG-17 | Serenity |
 
 ## API restful-booker
 
@@ -250,3 +251,20 @@ Los flujos están en [known-bugs](../mobile-tests/maestro/known-bugs/) y se lanz
 | Resultado obtenido | La app se cierra |
 | Causa | El [código del catálogo](https://github.com/saucelabs/my-demo-app-android/blob/2.3.0/app/src/main/java/com/saucelabs/mydemoapp/android/view/fragments/ProductCatalogFragment.java) usa una lista fija de 6 elementos con un valor nulo en la segunda posición |
 | Alcance | Depende de la posición y no del producto. Según el código, también falla del séptimo en adelante |
+
+---
+
+## Bugs del hotel (automationintesting.online, Serenity)
+
+### BUG-17 · Los mensajes de los huéspedes se pueden leer sin iniciar sesión
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-SER-05 |
+| Endpoint | `GET /api/message` |
+| Pasos | Pedir la lista de mensajes sin enviar el token de sesión |
+| Resultado esperado | `403 Forbidden`, como al crear una habitación sin sesión |
+| Resultado obtenido | `200 OK` con el nombre y el asunto de cada mensaje |
+| Causa probable | Borrar o marcar un mensaje como leído sí recibe el token; [las consultas](https://github.com/mwinteringham/restful-booker-platform/blob/trunk/message/src/main/java/com/automationintesting/api/MessageController.java) no |
+| Impacto | Exposición de datos personales. Según el código, el detalle de cada mensaje, con correo y teléfono, tampoco pide sesión |

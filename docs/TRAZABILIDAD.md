@@ -76,4 +76,28 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 
 **Cobertura:** 6 requisitos · 14 casos · 9 pasan · 5 fallan por bugs conocidos.
 
+## App Android con Appium
+
+| Requisito | Caso | Test | Resultado |
+|---|---|---|:---:|
+| REQ-16 Solo entran usuarios válidos | TC-APP-01 | Login correcto | ⏳ |
+| REQ-16 | TC-APP-02 | Usuario bloqueado | ⏳ |
+| REQ-18 El carrito refleja cantidades e importes | TC-APP-03 | Varias unidades desde la ficha | ⏳ |
+| REQ-18 | TC-APP-04 | App en segundo plano | ⏳ |
+| REQ-21 La compra valida los datos y suma el envío | TC-APP-05 | Compra completa | ⏳ |
+
+⏳ Pendiente de su primera ejecución en el emulador de GitHub Actions.
+
+## Hotel con Serenity
+
+| Requisito | Caso | Escenario | Resultado |
+|---|---|---|:---:|
+| REQ-22 Los mensajes de los huéspedes llegan a recepción | TC-SER-01 | Mensaje enviado desde la web | ✅ |
+| REQ-22 | TC-SER-02 | Asunto demasiado corto | ✅ |
+| REQ-23 Las habitaciones creadas se pueden consultar en la web | TC-SER-03 | Habitación nueva con su precio | ✅ |
+| REQ-24 Una habitación no se reserva dos veces en las mismas fechas | TC-SER-04 | Fechas que se solapan | ✅ |
+| REQ-25 Los datos de los huéspedes solo se ven con sesión | TC-SER-05 | Lista de mensajes sin sesión | ❌ BUG-17 |
+
+**Cobertura:** 4 requisitos · 5 casos · 4 pasan · 1 falla por un bug conocido.
+
 > Los requisitos están redactados a partir del comportamiento de las apps de demo (no tienen documentación oficial de requisitos).

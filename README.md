@@ -11,7 +11,9 @@ Proyecto de automatización de pruebas **web, móviles y de API**, con pruebas d
 | **UI / E2E** | Python · Playwright · pytest · Page Object Model | [saucedemo.com](https://www.saucedemo.com) (tienda online de demo) |
 | **UI / E2E** | Java · Selenium WebDriver · JUnit 5 · AssertJ · Maven · Page Object Model | [the-internet](https://the-internet.herokuapp.com) (app de demo con casos difíciles: alertas, esperas, uploads) |
 | **BDD** | Java · Cucumber · Gherkin en español · Selenium WebDriver | saucedemo.com (reglas de negocio) |
+| **BDD y Screenplay** | Java · Serenity BDD · Cucumber · web y API en un mismo escenario | [Shady Meadows B&B](https://automationintesting.online) (hotel de práctica) |
 | **Móvil** | Maestro · Android (emulador en CI) | [My Demo App](https://github.com/saucelabs/my-demo-app-android) (app nativa de la misma tienda) |
+| **Móvil** | Java · Appium · UiAutomator2 · JUnit 5 | My Demo App (misma app, en código) |
 | **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 | **API REST** | Java · REST Assured · JSON Schema · JUnit 5 | restful-booker (misma API, en código) |
 | **Rendimiento** | k6 (carga y estrés, umbrales que hacen fallar el CI) | restful-booker |
@@ -65,6 +67,17 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - Emulador Android con aceleración KVM en GitHub Actions.
 - Más detalle en [mobile-tests/](mobile-tests/).
 
+### Móvil con Appium + Java (5 tests)
+- Login, usuario bloqueado, cantidades, compra completa y app en segundo plano.
+- Page Objects por pantalla y comparación con Maestro sobre la misma app.
+- Más detalle en [appium-tests/](appium-tests/).
+
+### Screenplay con Serenity (4 casos + 1 de bugs conocidos)
+- Escenarios que combinan la API y la web, con varios usuarios a la vez.
+- Mensajes de los huéspedes, habitaciones nuevas y reservas que se solapan.
+- Datos únicos por escenario, que se borran al terminar.
+- Más detalle en [serenity-tests/](serenity-tests/).
+
 ### API con REST Assured + Java (11 tests + 3 de bugs conocidos)
 - Autenticación, CRUD completo (crear, consultar, buscar, PUT, PATCH, borrar y comprobar 404) y validación con **JSON Schema**.
 - Casos negativos: modificar sin token, borrar con token inválido y recurso inexistente.
@@ -79,7 +92,7 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Casos negativos:** modificar sin token, borrar con token inválido, recurso inexistente y body incompleto.
 - Datos de prueba **aleatorios** en cada ejecución (`$randomFirstName`…) para que las pruebas sean independientes.
 
-🐞 Durante las pruebas se documentaron **16 bugs** (3 en la API, 6 en la UI, 2 de accesibilidad y 5 en la app móvil) → ver [docs/BUGS.md](docs/BUGS.md).
+🐞 Durante las pruebas se documentaron **17 bugs** (4 de API, 6 en la UI, 2 de accesibilidad y 5 en la app móvil) → ver [docs/BUGS.md](docs/BUGS.md).
 
 ---
 
@@ -115,7 +128,9 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 │   └── conftest.py     # fixtures (p. ej. usuario ya logueado)
 ├── selenium-tests/     # Maven: pages/, tests/, support/ (driver, capturas)
 ├── bdd-tests/          # Maven: escenarios de Cucumber, pasos y Page Objects
+├── serenity-tests/     # Maven: Screenplay con Serenity BDD (web y API)
 ├── mobile-tests/       # flujos de Maestro para Android
+├── appium-tests/       # Maven: Page Objects y tests de Appium
 ├── performance/k6/     # pruebas de carga y estrés
 ├── api-tests/
 │   ├── rest-assured/   # Maven: tests de API en Java
@@ -186,6 +201,24 @@ mobile-tests/run.sh               # instala la app y ejecuta los flujos
 mobile-tests/run.sh known-bugs    # solo los bugs conocidos (fallan)
 ```
 
+### Tests móviles con Appium
+Requisitos: Java 17+, Maven, Node.js, `adb` y un emulador o móvil Android conectado.
+
+```bash
+npm install -g appium@4.1.0
+appium driver install uiautomator2@10.12.0
+appium-tests/run.sh
+```
+
+### Screenplay con Serenity
+```bash
+cd serenity-tests
+mvn clean verify                  # suite normal
+mvn clean verify -Pknown-bugs     # solo los bugs conocidos (fallan)
+```
+
+Informe: `serenity-tests/target/site/serenity/index.html`.
+
 ### Pruebas de accesibilidad
 Con el entorno de los tests de UI ya instalado, más `npm ci` (instala axe-core):
 ```bash
@@ -233,8 +266,8 @@ También se puede importar la colección y el environment de `api-tests/postman/
 
 En la pestaña **Actions**, al abrir cualquier ejecución:
 - **Summary** muestra una tabla con cada prueba de UI y de API y su resultado (generada por [scripts/test_summary.py](scripts/test_summary.py) a partir de los reportes JUnit).
-- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber y Maestro) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 14 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
-- Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report` y `maestro-report`, entre otros.
+- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber, Serenity, Maestro y Appium) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 15 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
+- Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report`, `serenity-report`, `maestro-report` y `appium-report`, entre otros.
 
 ---
 
@@ -243,7 +276,8 @@ En la pestaña **Actions**, al abrir cualquier ejecución:
 - **¿Por qué Playwright y Selenium?** Playwright tiene esperas automáticas y mejores herramientas de depuración (Trace Viewer, Codegen); Selenium + Java sigue siendo el estándar en muchas empresas. Tener ambos muestra las diferencias en la práctica: en Selenium las esperas explícitas, los diálogos y la gestión del driver se hacen a mano.
 - **¿Por qué REST Assured si ya hay Postman?** Postman sirve para explorar y documentar la API; REST Assured la prueba como código, con el mismo control de versiones, revisión y reutilización que el resto del proyecto. Comparar ambos sobre la misma API muestra las ventajas de cada uno.
 - **¿Por qué Cucumber solo en reglas de negocio?** Gherkin aporta cuando alguien no técnico necesita leer o validar el caso, como un cálculo de impuestos. Para comprobar un checkbox solo añadiría una capa más, así que los tests de Selenium existentes no se reescribieron.
-- **¿Por qué Maestro para móvil?** Sus flujos en YAML se leen casi como un caso de prueba manual y esperan solos a que la pantalla responda. Una comparación con Appium está prevista en el [roadmap](docs/ROADMAP.md).
+- **¿Por qué Maestro y Appium?** Los flujos de Maestro se leen casi como un caso de prueba manual y esperan solos a que la pantalla responda. Appium exige más código e infraestructura, pero permite usar Java completo y controlar el dispositivo. La comparación está en [appium-tests/](appium-tests/).
+- **¿Por qué Serenity además de Cucumber?** Para mostrar el patrón Screenplay donde aporta: escenarios con varios usuarios que mezclan API y web. La tienda se queda con Page Objects, que ahí bastan.
 - **Reporte legible:** los métodos de los Page Objects llevan `@Step`, así cada test se lee como una lista de pasos (*Abrir login → Iniciar sesión como 'tomsmith'*); la contraseña aparece enmascarada.
 - **Bugs conocidos aparte:** un test que falla siempre por un bug ya registrado no debe poner el pipeline en rojo, pero tampoco se borra: se ejecuta aparte, aparece en el reporte y, en el caso de Selenium, actualiza su bug en Jira cada semana.
 - **Page Object Model:** los selectores están en un solo sitio, así que si cambia la web solo hay que tocar la página correspondiente, no todos los tests.
@@ -254,4 +288,4 @@ En la pestaña **Actions**, al abrir cualquier ejecución:
 
 ## Próximos pasos
 
-Está previsto añadir un pipeline en **Azure DevOps** y una comparación con **Appium**. El diseño y los requisitos están en [docs/ROADMAP.md](docs/ROADMAP.md).
+Está previsto añadir un pipeline en **Azure DevOps**. El diseño y los requisitos están en [docs/ROADMAP.md](docs/ROADMAP.md).
