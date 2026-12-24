@@ -22,6 +22,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -47,9 +49,20 @@ def jira(method, path, body=None):
         headers={"Authorization": f"Basic {auth}", "Accept": "application/json",
                  "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        raw = resp.read()
-        return json.loads(raw) if raw else {}
+    # Un corte de red solo se reintenta en las consultas: repetir un POST podría duplicar bugs o comentarios
+    attempts = 4 if method == "GET" else 1
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError:
+            raise   # Jira sí respondió: no es un problema de red
+        except OSError as e:
+            if attempt == attempts:
+                raise
+            print(f"  Sin conexión con Jira ({e}); reintento {attempt} de {attempts - 1}")
+            time.sleep(5 * attempt)
 
 
 def search(jql):
