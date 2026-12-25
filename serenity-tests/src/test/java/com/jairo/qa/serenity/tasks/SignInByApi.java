@@ -1,6 +1,7 @@
 package com.jairo.qa.serenity.tasks;
 
 import com.jairo.qa.serenity.support.Hotel;
+import com.jairo.qa.serenity.support.UnstableHotel;
 import net.serenitybdd.rest.SerenityRest;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
@@ -22,9 +23,10 @@ public class SignInByApi implements Task {
 
     @Override
     public <T extends Actor> void performAs(T actor) {
-        actor.attemptsTo(Post.to("/api/auth/login").with(request -> request
-                .contentType("application/json")
-                .body(Map.of("username", Hotel.ADMIN_USER, "password", Hotel.ADMIN_PASSWORD))));
+        UnstableHotel.prepare("Inicio de sesión", () -> actor.attemptsTo(
+                Post.to("/api/auth/login").with(request -> request
+                        .contentType("application/json")
+                        .body(Map.of("username", Hotel.ADMIN_USER, "password", Hotel.ADMIN_PASSWORD)))));
         assertThat(SerenityRest.lastResponse().statusCode()).as("inicio de sesión por API").isEqualTo(200);
         actor.remember(TOKEN, SerenityRest.lastResponse().getCookie(TOKEN));
     }

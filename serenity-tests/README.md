@@ -54,4 +54,4 @@ El informe de Serenity queda en `target/site/serenity/index.html`. Los resultado
 
 **Entorno compartido:** la web es pública y la usa más gente. Cada escenario crea datos únicos y los borra al terminar.
 
-**Entorno inestable:** el hotel responde a veces `500` al dar de alta una habitación. Como es un paso de preparación, se reintenta hasta 4 veces. Cada fallo queda en el informe de Serenity y como aviso en GitHub Actions. Lo que comprueba cada escenario nunca se reintenta.
+**Entorno inestable:** el hotel responde a veces con un error `5xx` al iniciar sesión o al dar de alta una habitación. Como son pasos de preparación, se intentan hasta 5 veces, con esperas crecientes. Cada fallo queda en el informe de Serenity y como aviso en GitHub Actions. Lo que comprueba cada escenario nunca se reintenta.

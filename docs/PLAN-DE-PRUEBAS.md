@@ -97,7 +97,7 @@ Todo corre en GitHub Actions sobre Ubuntu, con Java 21, Chrome, Firefox, Chromiu
 
 | Riesgo | Respuesta |
 |---|---|
-| Las webs de demo se caen o reinician sus datos | Datos nuevos en cada test, un reintento en las suites de restful-booker y otro, con aviso, al preparar habitaciones en Serenity |
+| Las webs de demo se caen o reinician sus datos | Datos nuevos en cada test, un reintento en las suites de restful-booker y otros, con aviso, al preparar los datos en Serenity |
 | Tests intermitentes | Esperas explícitas, sin pausas fijas; se corrige la causa en vez de ignorar el fallo |
 | Otras personas usan el mismo entorno | Valores únicos y limpieza al terminar |
 | Falla la descarga de dependencias | Caché por módulo y reintentos |
