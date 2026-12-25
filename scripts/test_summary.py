@@ -46,6 +46,8 @@ def build_summary(title: str, xml_path: str) -> str:
     for f in files:
         root = ET.parse(f).getroot()
         suites.extend([root] if root.tag == "testsuite" else root.iter("testsuite"))
+        if root.tag == "testsuites" and root.find("testcase") is not None:
+            suites.append(root)   # node --test: los casos cuelgan directamente de la raíz
 
     rows, counts = [], {"passed": 0, "failed": 0, "skipped": 0}
     for suite in suites:
@@ -62,7 +64,10 @@ def build_summary(title: str, xml_path: str) -> str:
             rows.append(f"| {group} | {name} | {ICONS[result]} | {seconds:.2f}s |")
 
     total = sum(counts.values())
-    status = "✅ Todo correcto" if counts["failed"] == 0 else f"❌ {counts['failed']} fallidos"
+    if total == 0:
+        status = "⚠️ El reporte no contiene pruebas"
+    else:
+        status = "✅ Todo correcto" if counts["failed"] == 0 else f"❌ {counts['failed']} fallidos"
     lines = [
         f"## {title}",
         "",

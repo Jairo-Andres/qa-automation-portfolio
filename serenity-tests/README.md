@@ -18,6 +18,11 @@ Escenario: TC-SER-03 · Una habitación nueva se puede consultar en la web con s
 | TC-SER-03 | Una habitación nueva se puede consultar en la web con su precio | API y web |
 | TC-SER-04 | Una habitación no se reserva dos veces en las mismas fechas | API |
 | TC-SER-05 `known-bug` | Los mensajes solo se leen con sesión iniciada (BUG-17) | API |
+| TC-SER-06 `known-bug` | La web avisa si las fechas están ocupadas (BUG-18) | API y web |
+| TC-SER-07 `known-bug` | No se aceptan reservas en fechas pasadas (BUG-19) | API |
+| TC-SER-08 `known-bug` | El total nunca es negativo (BUG-20) | API y web |
+
+Los tres últimos salieron de una [sesión exploratoria](../docs/SESION-EXPLORATORIA.md).
 
 ## Page Object y Screenplay
 
@@ -48,3 +53,5 @@ mvn clean verify -Pknown-bugs                 # bugs conocidos (fallan)
 El informe de Serenity queda en `target/site/serenity/index.html`. Los resultados también se suman al reporte común de Allure.
 
 **Entorno compartido:** la web es pública y la usa más gente. Cada escenario crea datos únicos y los borra al terminar.
+
+**Entorno inestable:** el hotel responde a veces con un error `5xx` al iniciar sesión o al dar de alta una habitación. Como son pasos de preparación, se intentan hasta 5 veces, con esperas crecientes. Cada fallo queda en el informe de Serenity y como aviso en GitHub Actions. Lo que comprueba cada escenario nunca se reintenta.

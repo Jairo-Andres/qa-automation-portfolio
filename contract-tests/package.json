@@ -1,0 +1,16 @@
+{
+  "name": "contract-tests",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "npm run test:consumer && npm run test:provider",
+    "test:consumer": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/consumer.xml tests/consumer.test.js",
+    "test:provider": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/provider.xml tests/provider.test.js",
+    "pretest:consumer": "node -e \"fs.rmSync('pacts',{recursive:true,force:true});fs.mkdirSync('reports',{recursive:true})\"",
+    "pretest:provider": "node -e \"fs.mkdirSync('reports',{recursive:true})\""
+  },
+  "devDependencies": {
+    "@pact-foundation/pact": "17.1.6"
+  }
+}

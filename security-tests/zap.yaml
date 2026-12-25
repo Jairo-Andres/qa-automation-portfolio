@@ -1,0 +1,67 @@
+# Plan de OWASP ZAP (Automation Framework): ataca una copia local de restful-booker, nunca la pública.
+env:
+  contexts:
+    - name: restful-booker
+      urls: ["http://booker:3001"]
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Con las credenciales de demostración, para llegar también a lo que exige sesión
+  - type: replacer
+    parameters: { deleteAllRules: true }
+    rules:
+      - description: Autenticación básica
+        matchType: req_header
+        matchString: Authorization
+        matchRegex: false
+        replacementString: Basic YWRtaW46cGFzc3dvcmQxMjM=
+
+  - type: openapi
+    parameters:
+      apiFile: /zap/wrk/openapi.yaml
+      targetUrl: http://booker:3001
+      context: restful-booker
+
+  # Hallazgos revisados a mano. El motivo de cada uno está en README.md
+  - type: alertFilter
+    alertFilters:
+      - ruleId: 40018
+        ruleName: SQL Injection
+        newRisk: False Positive
+        url: http://booker:3001/booking/.*
+        urlRegex: true
+      - ruleId: 10105
+        ruleName: Authentication Credentials Captured
+        newRisk: Info
+
+  - type: passiveScan-wait
+    parameters: { maxDuration: 2 }
+
+  - type: activeScan
+    parameters:
+      context: restful-booker
+      maxScanDurationInMins: 8
+      maxRuleDurationInMins: 2
+
+  - type: passiveScan-wait
+    parameters: { maxDuration: 2 }
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/reports
+      reportFile: zap.html
+      reportTitle: Seguridad de restful-booker
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/reports
+      reportFile: zap.json
+
+  # Un hallazgo de riesgo alto hace fallar el pipeline; el resto se revisa en el informe
+  - type: exitStatus
+    parameters: { errorLevel: High }

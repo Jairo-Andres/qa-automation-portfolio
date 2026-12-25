@@ -268,3 +268,67 @@ Los flujos están en [known-bugs](../mobile-tests/maestro/known-bugs/) y se lanz
 | Resultado obtenido | `200 OK` con el nombre y el asunto de cada mensaje |
 | Causa probable | Borrar o marcar un mensaje como leído sí recibe el token; [las consultas](https://github.com/mwinteringham/restful-booker-platform/blob/trunk/message/src/main/java/com/automationintesting/api/MessageController.java) no |
 | Impacto | Exposición de datos personales. Según el código, el detalle de cada mensaje, con correo y teléfono, tampoco pide sesión |
+
+---
+
+### BUG-18 · La página se rompe al reservar unas fechas ya ocupadas
+
+| Campo | Valor |
+|---|---|
+| Severidad | Alta |
+| Caso | TC-SER-06 |
+| Pasos | 1. Reservar una habitación del 10 al 12 de marzo<br>2. Con otro huésped, abrir la misma habitación del 11 al 13<br>3. Rellenar los datos y pulsar *Reserve Now* |
+| Resultado esperado | Un aviso de que esas fechas no están disponibles |
+| Resultado obtenido | *"This page couldn't load"*. Se pierden los datos escritos |
+| Causa | El servidor responde bien (`409`), pero esa respuesta no incluye la lista `errors` que [el formulario](https://github.com/mwinteringham/restful-booker-platform/blob/trunk/assets/src/components/BookingForm.tsx) da por hecha: `Cannot read properties of undefined (reading 'length')` |
+| Impacto | El huésped no sabe si ha reservado ni qué debe cambiar |
+
+---
+
+### BUG-19 · Se aceptan reservas en fechas pasadas
+
+| Campo | Valor |
+|---|---|
+| Severidad | Media |
+| Caso | TC-SER-07 |
+| Endpoint | `POST /api/booking` |
+| Pasos | Reservar una habitación del 1 al 3 de enero de 2020 |
+| Resultado esperado | `400 Bad Request` |
+| Resultado obtenido | `201 Created`, y la web muestra *"Booking Confirmed"* |
+| Impacto | Reservas imposibles que falsean los informes de ocupación |
+
+---
+
+### BUG-20 · El total es negativo si la salida es anterior a la entrada
+
+| Campo | Valor |
+|---|---|
+| Severidad | Media |
+| Caso | TC-SER-08 |
+| Pasos | 1. En la portada, elegir entrada el 12/06/2027 y salida el 10/06/2027<br>2. Pulsar *Check Availability* y abrir una habitación |
+| Resultado esperado | El buscador no acepta esas fechas |
+| Resultado obtenido | *"£100 x -2 nights"* y un total de *£-160* |
+| Alcance | Con fechas no válidas en la dirección, el total es *£NaN* |
+| Atenuante | El servidor rechaza la reserva, así que no se llega a cobrar |
+
+---
+
+### OBS-03 · Los avisos del formulario de reserva no indican el campo
+
+Con el formulario vacío aparecen textos como *"size must be between 3 and 18"* o *"must not be empty"*, sin decir a qué campo corresponden.
+
+### OBS-04 · Cargas que no terminan
+
+`/reservation/999999` (habitación inexistente) y `/reservation/1` (sin fechas) muestran un indicador de carga sin fin, en vez de un aviso o un calendario vacío.
+
+### OBS-05 · El enlace *Amenities* no funciona
+
+Apunta a `/#amenities`, pero la portada no tiene esa sección.
+
+---
+
+## Hallazgos del escaneo de seguridad (restful-booker, OWASP ZAP)
+
+### OBS-06 · Buscar reservas con una fecha no válida devuelve `500`
+
+`GET /booking?checkin=hola` responde `500 Internal Server Error`; lo correcto sería `400 Bad Request`. Es el mismo problema que BUG-01: un error del cliente se trata como un fallo del servidor. Reproducido en la copia local de la API.

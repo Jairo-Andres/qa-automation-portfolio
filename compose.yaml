@@ -1,0 +1,57 @@
+# Ejecuta las suites que no dependen de servicios públicos, sin instalar nada más que Docker:
+#   docker compose run --rm api | contract | sql | security
+name: qa-portfolio
+
+services:
+  # Copia local y desechable de la API de reservas
+  booker:
+    image: mwinteringham/restfulbooker@sha256:a87ae093264caf64cad2557256921cbdb1fec466d6356b5e140e3f060b904f04
+    platform: linux/amd64
+    ports: ["127.0.0.1:3001:3001"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/ping').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres     # base temporal, solo accesible desde estos contenedores
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile, target: api }
+    volumes: ["./reports/docker/api:/tests/reports"]
+    depends_on: { booker: { condition: service_healthy } }
+    profiles: [tests]
+
+  contract:
+    build: { context: ., dockerfile: docker/Dockerfile, target: contract }
+    environment:
+      API_URL: http://booker:3001
+    volumes: ["./reports/docker/contract:/tests/reports"]
+    depends_on: { booker: { condition: service_healthy } }
+    profiles: [tests]
+
+  sql:
+    build: { context: ., dockerfile: docker/Dockerfile, target: sql }
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+    volumes: ["./reports/docker/sql:/tests/reports"]
+    depends_on: { postgres: { condition: service_healthy } }
+    profiles: [tests]
+
+  security:
+    image: zaproxy/zap-stable:2.17.1
+    user: root     # para poder escribir el informe en la carpeta compartida
+    command: zap.sh -cmd -autorun /zap/wrk/zap.yaml
+    volumes:
+      - ./security-tests:/zap/wrk
+      - ./security-tests/reports:/zap/wrk/reports     # Docker crea la carpeta si no existe
+    depends_on: { booker: { condition: service_healthy } }
+    profiles: [tests]

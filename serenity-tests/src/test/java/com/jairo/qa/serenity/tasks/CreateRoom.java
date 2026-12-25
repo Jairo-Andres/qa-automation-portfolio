@@ -1,6 +1,7 @@
 package com.jairo.qa.serenity.tasks;
 
 import com.jairo.qa.serenity.support.TestData;
+import com.jairo.qa.serenity.support.UnstableHotel;
 import net.serenitybdd.rest.SerenityRest;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
@@ -37,8 +38,9 @@ public class CreateRoom implements Task {
                 "image", "/images/room1.jpg",
                 "roomPrice", price,
                 "features", List.of("WiFi"));
-        actor.attemptsTo(Post.to("/api/room").with(request -> request
-                .contentType("application/json").cookie(SignInByApi.TOKEN, token).body(room)));
+        UnstableHotel.prepare("Alta de la habitación", () -> actor.attemptsTo(
+                Post.to("/api/room").with(request -> request
+                        .contentType("application/json").cookie(SignInByApi.TOKEN, token).body(room))));
         assertThat(SerenityRest.lastResponse().statusCode()).as("alta de la habitación").isEqualTo(201);
         TestData.rememberRoom(SerenityRest.lastResponse().jsonPath().getInt("roomid"));
     }

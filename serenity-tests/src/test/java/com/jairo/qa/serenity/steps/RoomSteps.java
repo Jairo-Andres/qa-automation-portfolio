@@ -2,6 +2,7 @@ package com.jairo.qa.serenity.steps;
 
 import com.jairo.qa.serenity.questions.LastResponse;
 import com.jairo.qa.serenity.support.TestData;
+import com.jairo.qa.serenity.tasks.BookOnWebsite;
 import com.jairo.qa.serenity.tasks.BookRoom;
 import com.jairo.qa.serenity.tasks.CreateRoom;
 import com.jairo.qa.serenity.tasks.OpenRoom;
@@ -12,11 +13,16 @@ import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
 import io.cucumber.java.es.Entonces;
 import net.serenitybdd.screenplay.Actor;
+import net.serenitybdd.screenplay.questions.Text;
+import net.serenitybdd.screenplay.waits.WaitUntil;
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
 import static net.serenitybdd.screenplay.actors.OnStage.theActorInTheSpotlight;
 import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.containsText;
+import static net.serenitybdd.screenplay.matchers.WebElementStateMatchers.isVisible;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 
 public class RoomSteps {
 
@@ -51,5 +57,30 @@ public class RoomSteps {
     @Entonces("su reserva se rechaza por conflicto de fechas")
     public void bookingRejected() {
         theActorInTheSpotlight().should(seeThat(LastResponse.status(), is(409)));
+    }
+
+    @Cuando("{actor} intenta reservarla en la web del {string} al {string}")
+    public void triesToBookOnWebsite(Actor actor, String checkin, String checkout) {
+        actor.attemptsTo(OpenRoom.number(TestData.room(), checkin, checkout), BookOnWebsite.theOpenRoom());
+    }
+
+    @Entonces("la web le avisa de que no puede reservar")
+    public void websiteShowsWarning() {
+        theActorInTheSpotlight().attemptsTo(WaitUntil.the(RoomPage.ERRORS, isVisible()).forNoMoreThan(15).seconds());
+    }
+
+    @Entonces("su reserva se rechaza por datos no válidos")
+    public void bookingInvalid() {
+        theActorInTheSpotlight().should(seeThat(LastResponse.status(), is(400)));
+    }
+
+    @Cuando("{actor} abre esa habitación del {string} al {string}")
+    public void opensRoomOnDates(Actor actor, String checkin, String checkout) {
+        actor.attemptsTo(OpenRoom.number(TestData.room(), checkin, checkout), Wait.until(RoomPage.TOTAL, isVisible()));
+    }
+
+    @Entonces("el total no es negativo")
+    public void totalIsNotNegative() {
+        theActorInTheSpotlight().should(seeThat(Text.of(RoomPage.TOTAL), not(containsString("-"))));
     }
 }

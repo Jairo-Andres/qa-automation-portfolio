@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/reports
+**/target
+**/.venv
+**/__pycache__
+contract-tests/pacts
