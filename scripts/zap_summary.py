@@ -19,7 +19,7 @@ def build_summary(path: str) -> str:
     if not alerts:
         return title + "✅ Sin hallazgos.\n"
     alerts.sort(key=lambda alert: -int(alert["riskcode"]))
-    rows = [f"| {RISKS[a['riskcode']]} | {a['name']} | {a['count']} |" for a in alerts]
+    rows = [f"| {'⚪ Falso positivo' if a['confidence'] == '0' else RISKS[a['riskcode']]} | {a['name']} | {a['count']} |" for a in alerts]
     return title + "| Riesgo | Hallazgo | Casos |\n|---|---|---:|\n" + "\n".join(rows) + "\n"
 
 

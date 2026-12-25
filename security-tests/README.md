@@ -22,6 +22,20 @@ docker compose run --rm security
 
 Informe: `security-tests/reports/zap.html`. En GitHub Actions, la tabla de hallazgos está en el resumen y el informe en *Artifacts* (`security-report`).
 
+## Resultado y revisión de los hallazgos
+
+Un escáner da pistas, no conclusiones. El primer escaneo envió más de 5.000 peticiones y marcó dos riesgos altos, que se revisaron a mano:
+
+| Hallazgo de ZAP | Riesgo inicial | Revisión |
+|---|---|---|
+| *SQL Injection* en `/booking/{id}` | Alto | **Falso positivo.** La API guarda los datos en memoria, sin SQL, y convierte el identificador con `parseInt`: `1" AND "1"="1"` y `1" AND "1"="2"` devuelven la misma reserva. Se excluye solo en esa ruta |
+| *Authentication Credentials Captured* | Alto | **Propio del entorno.** Son las credenciales de demostración que añade este plan, por HTTP y dentro de la red de Docker. Pasa a informativo |
+| Cabecera `X-Powered-By` y falta `X-Content-Type-Options` | Bajo | Mejora recomendable: revela la tecnología y permite que el navegador adivine el tipo de contenido |
+
+El escaneo también recibió respuestas `500`. Al reproducirlas salió [OBS-06](../docs/BUGS.md#obs-06--buscar-reservas-con-una-fecha-no-válida-devuelve-500): buscar con una fecha no válida.
+
+Para que un verde signifique algo, el pipeline comprueba además que la API ha recibido al menos 500 peticiones.
+
 ## Límites
 
 ZAP encuentra fallos técnicos conocidos, pero no entiende las reglas de negocio. Que cualquiera pueda leer los mensajes de los huéspedes ([BUG-17](../docs/BUGS.md)) lo encontró un test funcional, no un escáner.

@@ -324,3 +324,11 @@ Con el formulario vacío aparecen textos como *"size must be between 3 and 18"* 
 ### OBS-05 · El enlace *Amenities* no funciona
 
 Apunta a `/#amenities`, pero la portada no tiene esa sección.
+
+---
+
+## Hallazgos del escaneo de seguridad (restful-booker, OWASP ZAP)
+
+### OBS-06 · Buscar reservas con una fecha no válida devuelve `500`
+
+`GET /booking?checkin=hola` responde `500 Internal Server Error`; lo correcto sería `400 Bad Request`. Es el mismo problema que BUG-01: un error del cliente se trata como un fallo del servidor. Reproducido en la copia local de la API.

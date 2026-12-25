@@ -25,6 +25,18 @@ jobs:
       targetUrl: http://booker:3001
       context: restful-booker
 
+  # Hallazgos revisados a mano. El motivo de cada uno está en README.md
+  - type: alertFilter
+    alertFilters:
+      - ruleId: 40018
+        ruleName: SQL Injection
+        newRisk: False Positive
+        url: http://booker:3001/booking/.*
+        urlRegex: true
+      - ruleId: 10105
+        ruleName: Authentication Credentials Captured
+        newRisk: Info
+
   - type: passiveScan-wait
     parameters: { maxDuration: 2 }
 

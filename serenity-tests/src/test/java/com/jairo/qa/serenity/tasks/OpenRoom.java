@@ -20,6 +20,7 @@ public final class OpenRoom {
     public static Performable number(int roomId, String checkin, String checkout) {
         return Task.where("{0} abre la página de la habitación " + roomId,
                 Open.url(Hotel.URL + "/reservation/" + roomId + "?checkin=" + checkin + "&checkout=" + checkout),
-                Wait.until(RoomPage.PRICE, isVisible()));
+                Wait.until(RoomPage.PRICE, isVisible()),
+                DisableAnimations.onScroll());
     }
 }
