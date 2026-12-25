@@ -48,7 +48,7 @@ Deciden qué se prueba primero. Prioridad = impacto × probabilidad.
 ## 4. Estrategia
 
 - **La capa más baja que detecte el fallo.** Los códigos de respuesta y los formatos se comprueban en la API; la interfaz se reserva para lo que ve el usuario.
-- **Cada herramienta tiene su papel.** Donde dos cubren lo mismo (Playwright y Selenium, Maestro y Appium, Postman y REST Assured) es para compararlas. En un proyecto real se elegiría una; los motivos están en las [decisiones técnicas](../README.md#decisiones-técnicas).
+- **Cada herramienta tiene su papel.** Donde dos cubren lo mismo (Playwright y Selenium, Maestro y Appium, Postman y REST Assured) es para compararlas. En un proyecto real se elegiría una; los motivos están en las [decisiones técnicas](DECISIONES.md).
 - **Técnicas de diseño:** clases de equivalencia (credenciales válidas e inválidas), valores límite (longitud del asunto, cantidad cero), transición de estados (sesión y carrito) y casos negativos.
 - **Datos propios:** los tests que crean reservas, habitaciones o mensajes usan datos únicos, y Serenity borra los suyos al terminar.
 
