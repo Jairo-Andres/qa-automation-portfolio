@@ -676,6 +676,13 @@ jobs:
       - name: Generar reporte
         run: npx --yes allure-commandline@2 generate allure-results --clean -o allure-report
 
+      # Allure no pone etiquetas para redes sociales: se añaden al index.html ya generado
+      - name: Añadir la vista previa para compartir
+        run: |
+          sed -i '/<\/title>/r repo/allure/compartir.html' allure-report/index.html
+          cp repo/allure/compartir.jpg allure-report/
+          grep -q 'og:image' allure-report/index.html
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: allure-report
