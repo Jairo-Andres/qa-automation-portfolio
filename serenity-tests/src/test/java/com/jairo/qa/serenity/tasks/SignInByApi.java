@@ -9,6 +9,8 @@ import net.serenitybdd.screenplay.rest.interactions.Post;
 
 import java.util.Map;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 /** Inicia sesión por API y recuerda el token, que el servidor devuelve en una cookie. */
 public class SignInByApi implements Task {
 
@@ -23,6 +25,7 @@ public class SignInByApi implements Task {
         actor.attemptsTo(Post.to("/api/auth/login").with(request -> request
                 .contentType("application/json")
                 .body(Map.of("username", Hotel.ADMIN_USER, "password", Hotel.ADMIN_PASSWORD))));
+        assertThat(SerenityRest.lastResponse().statusCode()).as("inicio de sesión por API").isEqualTo(200);
         actor.remember(TOKEN, SerenityRest.lastResponse().getCookie(TOKEN));
     }
 }
