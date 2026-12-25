@@ -4,7 +4,9 @@
 
 ![Tests](https://github.com/Jairo-Andres/qa-automation-portfolio/actions/workflows/tests.yml/badge.svg)
 
-📊 **Live Allure report:** https://jairo-andres.github.io/qa-automation-portfolio/
+📊 **[Live Allure report](https://jairo-andres.github.io/qa-automation-portfolio/)**
+
+![Allure report: 114 cases, trend of the latest runs and known bugs grouped separately](docs/img/allure.webp)
 
 Test automation for **web, mobile, API and database**, plus **performance**, **security** and **accessibility** testing. It runs on GitHub Actions on every push, against public demo applications and local copies. Code identifiers are in English; test names and documentation are in Spanish.
 
@@ -48,7 +50,7 @@ playwright install chromium
 pytest
 ```
 
-Each module has its own README or a section in the [full documentation](README.md#cómo-ejecutarlo).
+Each module has its own README or a section in the [full documentation](docs/EJECUCION.md).
 
 ## Project layout
 
@@ -61,3 +63,11 @@ Each module has its own README or a section in the [full documentation](README.m
 | `database-tests/` | Schema, business queries and data audits |
 | `performance/`, `security-tests/` | k6 scripts and the ZAP plan |
 | `docs/` | Test plan, bugs, traceability and exploratory session |
+
+## License
+
+Code under the [MIT](LICENSE) license. The applications under test belong to their authors.
+
+---
+
+Built by [Jairo Sierra](https://www.linkedin.com/in/jairo-andres31-analyst) · part of his [portfolio](https://portafolio-jairo-sierra.vercel.app/?lang=en)
