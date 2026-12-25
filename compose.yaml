@@ -50,6 +50,8 @@ services:
     image: zaproxy/zap-stable:2.17.1
     user: root     # para poder escribir el informe en la carpeta compartida
     command: zap.sh -cmd -autorun /zap/wrk/zap.yaml
-    volumes: ["./security-tests:/zap/wrk"]
+    volumes:
+      - ./security-tests:/zap/wrk
+      - ./security-tests/reports:/zap/wrk/reports     # Docker crea la carpeta si no existe
     depends_on: { booker: { condition: service_healthy } }
     profiles: [tests]

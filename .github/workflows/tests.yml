@@ -553,6 +553,16 @@ jobs:
       - name: Escanear la API local
         run: docker compose run --rm security
 
+      # Un escaneo que apenas envía peticiones daría un verde falso
+      - name: Comprobar que ZAP ha atacado la API
+        if: always()
+        run: |
+          docker compose logs booker --no-color > booker.log
+          total=$(grep -cE '(GET|POST|PUT|PATCH|DELETE) /' booker.log || true)
+          echo "Peticiones recibidas por la API: $total" | tee -a "$GITHUB_STEP_SUMMARY"
+          sed 's/\x1b\[[0-9;]*m//g' booker.log | grep -oE '(GET|POST|PUT|PATCH|DELETE) /[a-z]* ?[^ ]* [0-9]{3}' | awk '{print $1, $NF}' | sort | uniq -c | sort -rn | head -20
+          [ "$total" -ge 500 ]
+
       - name: Resumen de hallazgos
         if: always()
         run: python3 scripts/zap_summary.py security-tests/reports/zap.json

@@ -11,10 +11,10 @@ public final class RoomPage {
 
     public static final Target TOTAL = Target.the("total").locatedBy("//span[normalize-space()='Total']/following-sibling::span");
     public static final Target START_BOOKING = Target.the("botón para elegir las fechas").locatedBy("#doReservation");
-    public static final Target FIRST_NAME = Target.the("nombre").locatedBy("input[name='firstname']");
-    public static final Target LAST_NAME = Target.the("apellido").locatedBy("input[name='lastname']");
-    public static final Target EMAIL = Target.the("correo").locatedBy("input[name='email']");
-    public static final Target PHONE = Target.the("teléfono").locatedBy("input[name='phone']");
+    public static final Target FIRST_NAME = Target.the("nombre").locatedBy("//input[@name='firstname']");
+    public static final Target LAST_NAME = Target.the("apellido").locatedBy("//input[@name='lastname']");
+    public static final Target EMAIL = Target.the("correo").locatedBy("//input[@name='email']");
+    public static final Target PHONE = Target.the("teléfono").locatedBy("//input[@name='phone']");
     public static final Target RESERVE = Target.the("botón de reservar").locatedBy("//button[normalize-space()='Reserve Now']");
     public static final Target ERRORS = Target.the("avisos").locatedBy(".booking-card .alert-danger");
 

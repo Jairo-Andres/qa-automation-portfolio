@@ -7,6 +7,8 @@ COPY api-tests/postman ./api-tests/postman
 CMD ["npm", "run", "test:api", "--", "--env-var", "baseUrl=http://booker:3001"]
 
 FROM node:22-slim AS contract
+# Pact necesita los certificados raíz para hacer peticiones y la imagen slim no los incluye
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /tests
 COPY contract-tests/package.json contract-tests/package-lock.json ./
 RUN npm ci --no-audit --no-fund
