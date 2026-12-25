@@ -18,13 +18,13 @@ Como no hay requisitos oficiales, se han redactado a partir del comportamiento o
 
 ## 2. Alcance
 
-**Incluido:** pruebas funcionales de web, API y Android; reglas de negocio; integridad de datos con SQL; accesibilidad (WCAG 2.1 A/AA) y rendimiento de la API.
+**Incluido:** pruebas funcionales de web, API y Android; reglas de negocio; integridad de datos con SQL; contrato y seguridad de la API; accesibilidad (WCAG 2.1 A/AA) y rendimiento de la API.
 
 **Fuera de alcance:**
 
 | Qué | Motivo |
 |---|---|
-| Seguridad ofensiva y carga alta | Son servicios públicos de terceros. Solo se comprueba el control de acceso y la carga es moderada |
+| Ataques y carga alta contra las webs públicas | Son servicios de terceros. El escaneo de seguridad se hace sobre una [copia local](../security-tests/) y la carga es moderada |
 | iOS | Requiere macOS; la prioridad es Android |
 | Safari y Edge | Edge comparte motor con Chrome y Safari requiere macOS |
 | Base de datos de las aplicaciones | No hay acceso. Las pruebas de SQL usan una [base de reservas propia](../database-tests/) |
@@ -36,11 +36,11 @@ Deciden qué se prueba primero. Prioridad = impacto × probabilidad.
 
 | Riesgo | Impacto | Probabilidad | Prioridad | Cómo se cubre |
 |---|:---:|:---:|:---:|---|
-| Entra alguien sin autorización o se ven datos de otra persona | Alto | Alta | **P1** | Login, sesión y permisos en web, API y móvil |
+| Entra alguien sin autorización o se ven datos de otra persona | Alto | Alta | **P1** | Login, sesión y permisos en web, API y móvil; escaneo con OWASP ZAP |
 | No se puede terminar una compra | Alto | Media | **P1** | Compra completa en Playwright, Cucumber, Maestro y Appium |
 | El importe cobrado es incorrecto | Alto | Media | **P1** | Impuestos, totales y cantidades en Cucumber, Maestro y Appium |
 | Se reserva dos veces la misma habitación | Alto | Media | **P1** | Fechas que se solapan en Serenity y en la base de datos |
-| La API pierde datos o cambia su formato | Alto | Baja | **P2** | CRUD completo y JSON Schema en Postman y REST Assured |
+| La API pierde datos o cambia su formato | Alto | Baja | **P2** | CRUD completo y JSON Schema en Postman y REST Assured; contrato con Pact |
 | La API responde lento con varios usuarios | Medio | Media | **P2** | Umbrales de k6 |
 | Hay personas que no pueden usar la tienda | Medio | Media | **P2** | axe-core y navegación con teclado |
 | Un control falla en un navegador concreto | Medio | Baja | **P3** | Selenium en Chrome y Firefox |
@@ -52,7 +52,7 @@ Deciden qué se prueba primero. Prioridad = impacto × probabilidad.
 - **Técnicas de diseño:** clases de equivalencia (credenciales válidas e inválidas), valores límite (longitud del asunto, cantidad cero), transición de estados (sesión y carrito) y casos negativos.
 - **Datos propios:** los tests que crean reservas, habitaciones o mensajes usan datos únicos, y Serenity borra los suyos al terminar.
 
-**Se automatiza** lo que se repite en cada versión, tiene un resultado claro y cubre un riesgo P1 o P2. **Se deja manual** la exploración, la usabilidad, el aspecto visual y lo que cambia demasiado como para compensar su mantenimiento.
+**Se automatiza** lo que se repite en cada versión, tiene un resultado claro y cubre un riesgo P1 o P2. **Se deja manual** la exploración, la usabilidad, el aspecto visual y lo que cambia demasiado como para compensar su mantenimiento. Ejemplo: [sesión exploratoria de la reserva del hotel](SESION-EXPLORATORIA.md), con 3 bugs que la automatización no había visto.
 
 ## 5. Entornos y ejecución
 
@@ -97,20 +97,20 @@ Todo corre en GitHub Actions sobre Ubuntu, con Java 21, Chrome, Firefox, Chromiu
 
 | Riesgo | Respuesta |
 |---|---|
-| Las webs de demo se caen o reinician sus datos | Datos nuevos en cada test y un reintento en las suites de restful-booker |
+| Las webs de demo se caen o reinician sus datos | Datos nuevos en cada test, un reintento en las suites de restful-booker y otro, con aviso, al preparar habitaciones en Serenity |
 | Tests intermitentes | Esperas explícitas, sin pausas fijas; se corrige la causa en vez de ignorar el fallo |
 | Otras personas usan el mismo entorno | Valores únicos y limpieza al terminar |
 | Falla la descarga de dependencias | Caché por módulo y reintentos |
 
 ## 9. Estado actual
 
-17 bugs abiertos: 2 críticos, 5 altos, 4 medios y 6 bajos. Aplicando los criterios de la sección 6:
+20 bugs abiertos: 2 críticos, 6 altos, 6 medios y 6 bajos. Aplicando los criterios de la sección 6:
 
 | Aplicación | Bugs críticos o altos | Valoración |
 |---|---|---|
 | My Demo App | BUG-12, BUG-13 y BUG-16 | ❌ **No publicar:** acepta cualquier contraseña y se cierra al abrir algunos productos |
 | saucedemo | BUG-08, BUG-09 y BUG-11 | ❌ **No publicar:** el carrito de un usuario aparece en la cuenta de otro |
-| Shady Meadows B&B | BUG-17 | ❌ **No publicar:** expone datos de los huéspedes |
+| Shady Meadows B&B | BUG-17 y BUG-18 | ❌ **No publicar:** expone datos de los huéspedes y se rompe al elegir fechas ocupadas |
 | restful-booker | Ninguno | ✅ **Apta**, con 3 bugs que no bloquean |
 | the-internet | Ninguno | ✅ **Apta**, con 2 bugs que no bloquean |
 

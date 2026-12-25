@@ -1,10 +1,12 @@
 # QA Automation Portfolio
 
+🇬🇧 [Read this in English](README.en.md)
+
 ![Tests](https://github.com/Jairo-Andres/qa-automation-portfolio/actions/workflows/tests.yml/badge.svg)
 
 📊 **Reporte de Allure (último run):** https://jairo-andres.github.io/qa-automation-portfolio/
 
-Proyecto de automatización de pruebas **web, móviles y de API**, con pruebas de **rendimiento** y **accesibilidad**, escenarios **BDD** en español, reporte de Allure y gestión de casos y bugs en Jira:
+Proyecto de automatización de pruebas **web, móviles, de API y de base de datos**, con pruebas de **rendimiento**, **seguridad** y **accesibilidad**, escenarios **BDD** en español, reporte de Allure y gestión de casos y bugs en Jira:
 
 | Parte | Herramientas | Aplicación bajo prueba |
 |---|---|---|
@@ -17,6 +19,9 @@ Proyecto de automatización de pruebas **web, móviles y de API**, con pruebas d
 | **API REST** | Postman · Newman · JSON Schema | [restful-booker](https://restful-booker.herokuapp.com/apidoc/index.html) (API de reservas de hotel) |
 | **API REST** | Java · REST Assured · JSON Schema · JUnit 5 | restful-booker (misma API, en código) |
 | **Base de datos** | SQL · Python · pytest · PostgreSQL y SQLite | Base de reservas propia |
+| **Contrato** | Pact · Node.js | restful-booker (copia local) |
+| **Seguridad** | OWASP ZAP · Docker | restful-booker (copia local) |
+| **Pruebas manuales** | [Sesión exploratoria](docs/SESION-EXPLORATORIA.md) con misión, notas y 3 bugs | Shady Meadows B&B |
 | **Rendimiento** | k6 (carga y estrés, umbrales que hacen fallar el CI) | restful-booker |
 | **Accesibilidad** | axe-core · Playwright (WCAG 2.1 A/AA) | saucedemo.com |
 
@@ -75,7 +80,7 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - Page Objects por pantalla y comparación con Maestro sobre la misma app.
 - Más detalle en [appium-tests/](appium-tests/).
 
-### Screenplay con Serenity (4 casos + 1 de bugs conocidos)
+### Screenplay con Serenity (4 casos + 4 de bugs conocidos)
 - Escenarios que combinan la API y la web, con varios usuarios a la vez.
 - Mensajes de los huéspedes, habitaciones nuevas y reservas que se solapan.
 - Datos únicos por escenario, que se borran al terminar.
@@ -87,6 +92,11 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Auditoría de datos:** encuentra duplicados, registros huérfanos, solapes y cobros de más en datos importados.
 - Las mismas pruebas en PostgreSQL y SQLite.
 - Más detalle en [database-tests/](database-tests/).
+
+### Contrato y seguridad de la API
+- **Contrato con Pact (7 casos):** detecta si la API cambia algo que usa la web. Más detalle en [contract-tests/](contract-tests/).
+- **Seguridad con OWASP ZAP:** escaneo pasivo y activo que falla si hay un riesgo alto. Más detalle en [security-tests/](security-tests/).
+- Los dos usan una copia local de la API en Docker: no se ataca ningún servicio público.
 
 ### API con REST Assured + Java (11 tests + 3 de bugs conocidos)
 - Autenticación, CRUD completo (crear, consultar, buscar, PUT, PATCH, borrar y comprobar 404) y validación con **JSON Schema**.
@@ -102,7 +112,7 @@ Las suites se ejecutan con **GitHub Actions** en cada push. Los casos de prueba 
 - **Casos negativos:** modificar sin token, borrar con token inválido, recurso inexistente y body incompleto.
 - Datos de prueba **aleatorios** en cada ejecución (`$randomFirstName`…) para que las pruebas sean independientes.
 
-🐞 Durante las pruebas se documentaron **17 bugs** (4 de API, 6 en la UI, 2 de accesibilidad y 5 en la app móvil) → ver [docs/BUGS.md](docs/BUGS.md).
+🐞 Durante las pruebas se documentaron **20 bugs** (5 de API, 8 en la UI, 2 de accesibilidad y 5 en la app móvil) → ver [docs/BUGS.md](docs/BUGS.md).
 
 ---
 
@@ -142,6 +152,8 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 ├── mobile-tests/       # flujos de Maestro para Android
 ├── appium-tests/       # Maven: Page Objects y tests de Appium
 ├── database-tests/     # pytest: esquema, consultas y auditorías en SQL
+├── contract-tests/     # Pact: contrato entre la web y la API
+├── security-tests/     # plan de OWASP ZAP y descripción de la API
 ├── performance/k6/     # pruebas de carga y estrés
 ├── api-tests/
 │   ├── rest-assured/   # Maven: tests de API en Java
@@ -149,11 +161,13 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 ├── docs/
 │   ├── PLAN-DE-PRUEBAS.md # alcance, riesgos y criterios
 │   ├── BUGS.md         # bugs encontrados
+│   ├── SESION-EXPLORATORIA.md # pruebas manuales
 │   ├── TRAZABILIDAD.md # matriz de trazabilidad
 │   ├── ROADMAP.md      # próximos pasos
 │   └── jira/           # CSV de casos y bugs + guía de Jira
 ├── scripts/            # resumen para GitHub Actions, conversión a Allure y sincronización con Jira
 ├── .github/workflows/  # pipeline de CI
+├── compose.yaml        # suites y servicios en Docker (imágenes en docker/)
 ├── pytest.ini          # configuración: navegador, capturas, trazas, reporte
 └── package.json        # Newman para ejecutar la colección desde consola
 ```
@@ -161,6 +175,17 @@ Cada test de Selenium empieza por el ID de su caso (`tc04_...` → `TC-SEL-04`),
 ---
 
 ## Cómo ejecutarlo
+
+### Con Docker, sin instalar nada más
+```bash
+docker compose run --rm sql         # base de datos, con PostgreSQL
+docker compose run --rm api         # colección de Postman
+docker compose run --rm contract    # contrato con Pact
+docker compose run --rm security    # escaneo con OWASP ZAP
+docker compose down                 # al terminar
+```
+
+Levantan su propia copia de la API y de la base de datos. Las demás suites necesitan un navegador o un emulador y se ejecutan como se explica a continuación.
 
 ### Tests de UI
 Requisitos: Python 3.10+
@@ -285,8 +310,8 @@ También se puede importar la colección y el environment de `api-tests/postman/
 
 En la pestaña **Actions**, al abrir cualquier ejecución:
 - **Summary** muestra una tabla con cada prueba de UI y de API y su resultado (generada por [scripts/test_summary.py](scripts/test_summary.py) a partir de los reportes JUnit).
-- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber, Serenity, Maestro, Appium y SQL) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 15 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
-- Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report`, `serenity-report`, `maestro-report` y `appium-report`, entre otros.
+- El job **Reporte Allure** publica el reporte combinado (Selenium, REST Assured, Cucumber, Serenity, Maestro, Appium y SQL) en GitHub Pages con historial y tendencias: pasos de cada test, severidad, responsable, ambiente y categorías propias (*bug conocido* frente a *fallo nuevo*, definidas en [allure/categories.json](allure/categories.json)). Incluye siempre los 18 tests de bugs conocidos, en rojo. Los 5 de Selenium y REST Assured enlazan a su bug en Jira, que se actualiza con los de Selenium solo en la ejecución semanal o manual.
+- Al final de esa misma página, en **Artifacts**, se descargan los reportes completos: `ui-report`, `api-report`, `cucumber-report`, `serenity-report`, `maestro-report`, `appium-report` y `security-report`, entre otros.
 
 ---
 
@@ -297,6 +322,8 @@ En la pestaña **Actions**, al abrir cualquier ejecución:
 - **¿Por qué Cucumber solo en reglas de negocio?** Gherkin aporta cuando alguien no técnico necesita leer o validar el caso, como un cálculo de impuestos. Para comprobar un checkbox solo añadiría una capa más, así que los tests de Selenium existentes no se reescribieron.
 - **¿Por qué Maestro y Appium?** Los flujos de Maestro se leen casi como un caso de prueba manual y esperan solos a que la pantalla responda. Appium exige más código e infraestructura, pero permite usar Java completo y controlar el dispositivo. La comparación está en [appium-tests/](appium-tests/).
 - **¿Por qué Serenity además de Cucumber?** Para mostrar el patrón Screenplay donde aporta: escenarios con varios usuarios que mezclan API y web. La tienda se queda con Page Objects, que ahí bastan.
+- **¿Por qué una copia local de la API en algunas pruebas?** No depende de que la web pública funcione, permite un escaneo de seguridad sin perjudicar a nadie y se puede modificar para comprobar que el contrato detecta los cambios.
+- **Reintentos con motivo:** solo por fallos conocidos de las webs públicas. Las suites de restful-booker se repiten una vez, porque la API se reinicia y borra sus datos, y Serenity reintenta crear una habitación si el hotel devuelve `500`. En los demás casos se corrige la causa.
 - **Reporte legible:** los métodos de los Page Objects llevan `@Step`, así cada test se lee como una lista de pasos (*Abrir login → Iniciar sesión como 'tomsmith'*); la contraseña aparece enmascarada.
 - **Bugs conocidos aparte:** un test que falla siempre por un bug ya registrado no debe poner el pipeline en rojo, pero tampoco se borra: se ejecuta aparte, aparece en el reporte y, en el caso de Selenium, actualiza su bug en Jira cada semana.
 - **Page Object Model:** los selectores están en un solo sitio, así que si cambia la web solo hay que tocar la página correspondiente, no todos los tests.

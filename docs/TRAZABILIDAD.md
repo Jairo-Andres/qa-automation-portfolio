@@ -97,8 +97,11 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 | REQ-23 Las habitaciones creadas se pueden consultar en la web | TC-SER-03 | Habitación nueva con su precio | ✅ |
 | REQ-24 Una habitación no se reserva dos veces en las mismas fechas | TC-SER-04 | Fechas que se solapan | ✅ |
 | REQ-25 Los datos de los huéspedes solo se ven con sesión | TC-SER-05 | Lista de mensajes sin sesión | ❌ BUG-17 |
+| REQ-24 | TC-SER-06 | La web avisa si las fechas están ocupadas | ❌ BUG-18 |
+| REQ-30 Solo se reservan fechas futuras y en orden | TC-SER-07 | Reserva en fechas pasadas | ❌ BUG-19 |
+| REQ-30 | TC-SER-08 | Total con las fechas al revés | ❌ BUG-20 |
 
-**Cobertura:** 4 requisitos · 5 casos · 4 pasan · 1 falla por un bug conocido.
+**Cobertura:** 5 requisitos · 8 casos · 4 pasan · 4 fallan por bugs conocidos. Los tres últimos salieron de la [sesión exploratoria](SESION-EXPLORATORIA.md).
 
 ## Base de datos con SQL
 
@@ -111,5 +114,13 @@ Los casos de BDD y móvil tampoco están importados en Jira. El ID de cada caso 
 | REQ-29 La auditoría detecta errores en datos importados | TC-SQL-12 y 13 | ✅ |
 
 **Cobertura:** 5 requisitos · 13 casos · 13 pasan.
+
+## Contrato de la API con Pact
+
+| Requisito | Casos | Resultado |
+|---|---|:---:|
+| REQ-31 La API cumple lo que la web del hotel espera de ella | TC-CON-01 a 07 | ✅ |
+
+**Cobertura:** 1 requisito · 7 casos · 7 pasan.
 
 > Los requisitos están redactados a partir del comportamiento de las apps de demo (no tienen documentación oficial de requisitos).
