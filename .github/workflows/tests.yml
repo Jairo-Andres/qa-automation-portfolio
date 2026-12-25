@@ -448,7 +448,7 @@ jobs:
           name: serenity-report
           path: serenity-tests/target/site/serenity/
 
-      # Falla a propósito (BUG-17): se ejecuta para el reporte, sin bloquear el pipeline
+      # Fallan a propósito (BUG-17 a 20): se ejecutan para el reporte, sin bloquear el pipeline
       - name: Ejecutar escenarios de bugs conocidos
         if: always()
         continue-on-error: true
@@ -512,6 +512,57 @@ jobs:
         with:
           name: allure-results-database
           path: database-tests/reports/allure-results/
+
+  # Las suites que no necesitan servicios públicos, contra copias locales (compose.yaml)
+  docker-tests:
+    name: Docker (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: contract, name: Contrato con Pact }
+          - { suite: api, name: Postman }
+          - { suite: sql, name: SQL }
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Ejecutar en contenedores
+        run: docker compose run --rm ${{ matrix.suite }}
+
+      - name: Resumen de resultados
+        if: always()
+        run: |
+          for report in reports/docker/${{ matrix.suite }}/*.xml; do
+            python3 scripts/test_summary.py "🐳 ${{ matrix.name }} en Docker · $(basename "$report" .xml)" "$report"
+          done
+
+      - name: Registro de la API
+        if: failure()
+        run: docker compose logs
+
+  # Escaneo activo contra una copia local y desechable de la API, nunca contra la pública
+  security-tests:
+    name: Seguridad (OWASP ZAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Escanear la API local
+        run: docker compose run --rm security
+
+      - name: Resumen de hallazgos
+        if: always()
+        run: python3 scripts/zap_summary.py security-tests/reports/zap.json
+
+      - name: Subir informe
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: security-report
+          path: security-tests/reports/
 
   # Los tests de bugs conocidos fallan a propósito mientras el bug exista.
   # Corren en cada push para que aparezcan en el reporte, sin poner el pipeline en rojo.

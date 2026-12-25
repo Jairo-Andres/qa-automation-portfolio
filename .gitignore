@@ -19,3 +19,6 @@ appium-tests/target/
 
 # Maestro y Appium: APK descargado por mobile-tests/download_app.sh
 mobile-tests/.cache/
+
+# Contrato de Pact: se genera en cada ejecución
+contract-tests/pacts/
